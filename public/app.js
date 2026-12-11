@@ -27,10 +27,11 @@ async function work() {
 const MAIN = 'M-40 250C200 300 360 90 600 120S920 340 1120 230S1440 30 1660 70';
 const ECHO = 'M-40 285C240 330 420 150 640 170S960 360 1160 270S1470 90 1660 110';
 const SECOND = 'M-40 140C280 90 520 270 800 235S1280 80 1660 190';
+const GOLD = new URLSearchParams(location.search).get('gold') || 'a';
 function stage(t) {
   const top = view.querySelector('.sweep');
   top.innerHTML = '';
-  document.body.classList.toggle('night', t === 'ink-black');
+  top.classList.toggle('sheet', t === 'ink-black' || (t === 'gold' && GOLD === 'c'));
   const ink = { max: 24, peaks: [[0.2, 0.1], [0.66, 0.12]] };
   if (t === 'watercolour') {
     watercolour(top,
@@ -39,8 +40,7 @@ function stage(t) {
     brush(top, MAIN, { ...ink, max: 14, delay: 2600 });
   } else if (t === 'gold') {
     // Variants while choosing: ?gold=a (second stroke in gold), b (the one line in gold), c (gold line on black paper).
-    const v = new URLSearchParams(location.search).get('gold') || 'a';
-    if (v === 'c') document.body.classList.add('night');
+    const v = GOLD;
     if (v !== 'a') brush(top, MAIN, { ...ink, color: 'var(--leaf)' });
     else {
       brush(top, MAIN, ink);
@@ -116,7 +116,6 @@ function page(name) {
 function route() {
   const [, section = '', id] = location.hash.split('/');
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === (section || 'work')));
-  document.body.classList.remove('night');
   window.scrollTo(0, 0);
   view.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' });
   const done = section === 'work' && id ? artwork(decodeURIComponent(id)) : PAGES[section] ? page(section) : work();
