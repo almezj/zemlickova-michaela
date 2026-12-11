@@ -1,0 +1,10 @@
+{
+  "name": "zemlickova-website",
+  "private": true,
+  "description": "Website for the artist Michaela Zemlickova",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}
