@@ -13,14 +13,11 @@ async function work() {
     ${svg('sweep', '0 0 1600 360')}
     <div class="filters" role="group" aria-label="Technique">${FILTERS.map(([k, l]) =>
       `<button data-t="${k}" aria-pressed="${k === 'all'}">${l}</button>`).join('')}</div>
-    <div class="grid"></div>
-    ${svg('sweep closing', '0 0 1600 300')}
-    <p class="quote">“with the least possible means”<span class="label">michaela zemlickova</span></p>`;
-  const [top, end] = view.querySelectorAll('svg');
+    <div class="grid"></div>`;
+  const top = view.querySelector('svg');
   // The long opening stroke, pressing twice like a brush, with a gold hairline trailing it.
   brush(top, 'M-40 250C200 300 360 90 600 120S920 340 1120 230S1440 30 1660 70', { max: 24, peaks: [[0.2, 0.1], [0.66, 0.12]] });
   brush(top, 'M-40 285C240 330 420 150 640 170S960 360 1160 270S1470 90 1660 110', { min: 0.6, max: 2.2, color: 'var(--gold)', delay: 700, duration: 2600 });
-  brush(end, 'M-40 60C260 20 520 230 820 190S1320 20 1660 150', { max: 12, peaks: [[0.45, 0.14]], scroll: true });
   await grid('all');
   view.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
     view.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b));

@@ -57,8 +57,6 @@ h1 { font-size: 40px; line-height: 1.1; font-weight: 200; letter-spacing: -.01em
 .sweep { display: block; width: 100vw; margin-left: calc(50% - 50vw); height: clamp(140px, 22vw, 320px); overflow: visible; }
 .sweep.closing { height: clamp(120px, 18vw, 260px); margin-top: var(--space-3); }
 .flourish { display: block; width: 100%; height: auto; margin: var(--space-2) 0; overflow: visible; }
-.quote { text-align: center; font-size: 24px; line-height: 32px; font-weight: 200; margin: var(--space-3) 0 var(--space-5); }
-.quote .label { display: block; margin-top: var(--space-1); }
 .frame img { opacity: 0; transition: opacity .8s ease-out; }
 .frame img.in { opacity: 1; }
 .tile .caption b { display: inline-block; max-width: 100%; vertical-align: top; padding-bottom: 2px; background: linear-gradient(var(--gold), var(--gold)) 0 100%/0 1px no-repeat; transition: background-size .5s ease-out; }
