@@ -6,17 +6,34 @@ const api = p => fetch(p).then(r => r.ok ? r.json() : Promise.reject(r));
 
 const caption = a => `<div class="caption"><b>${esc(a.title)}</b><span>${esc(a.medium)}</span><span>${esc(a.size)}</span></div>`;
 
-async function work(technique = 'all') {
-  const list = await api(`/api/artworks?technique=${encodeURIComponent(technique)}`);
+const svg = (cls, vb) => `<svg class="${cls}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>`;
+
+async function work() {
   view.innerHTML = `
+    ${svg('sweep', '0 0 1600 360')}
     <div class="filters" role="group" aria-label="Technique">${FILTERS.map(([k, l]) =>
-      `<button data-t="${k}" aria-pressed="${k === technique}">${l}</button>`).join('')}</div>
-    <div class="grid">
-      ${technique === 'all' ? `<figure class="tile"><div class="frame"><span class="line" role="img" aria-label="Reclining figure, a single ink line"></span></div>
-        <div class="caption"><b>Reclining figure</b><span>ink on paper</span><span>50 × 70 cm</span></div></figure>` : ''}
-      ${list.map(a => `<a class="tile" href="#/work/${encodeURIComponent(a.id)}"><div class="frame"><img src="${esc(a.image)}" alt="${esc(a.title)}" loading="lazy"></div>${caption(a)}</a>`).join('')}
-    </div>`;
-  view.querySelectorAll('[data-t]').forEach(b => b.onclick = () => work(b.dataset.t));
+      `<button data-t="${k}" aria-pressed="${k === 'all'}">${l}</button>`).join('')}</div>
+    <div class="grid"></div>
+    ${svg('sweep closing', '0 0 1600 300')}
+    <p class="quote">“with the least possible means”<span class="label">michaela zemlickova</span></p>`;
+  const [top, end] = view.querySelectorAll('svg');
+  // The long opening stroke, pressing twice like a brush, with a gold hairline trailing it.
+  brush(top, 'M-40 250C200 300 360 90 600 120S920 340 1120 230S1440 30 1660 70', { max: 24, peaks: [[0.2, 0.1], [0.66, 0.12]] });
+  brush(top, 'M-40 285C240 330 420 150 640 170S960 360 1160 270S1470 90 1660 110', { min: 0.6, max: 2.2, color: 'var(--gold)', delay: 700, duration: 2600 });
+  brush(end, 'M-40 60C260 20 520 230 820 190S1320 20 1660 150', { max: 12, peaks: [[0.45, 0.14]], scroll: true });
+  await grid('all');
+  view.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+    view.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    grid(b.dataset.t);
+  });
+}
+
+async function grid(technique) {
+  const list = await api(`/api/artworks?technique=${encodeURIComponent(technique)}`);
+  view.querySelector('.grid').innerHTML = `
+    ${technique === 'all' ? `<figure class="tile"><div class="frame"><span class="line" role="img" aria-label="Reclining figure, a single ink line"></span></div>
+      <div class="caption"><b>Reclining figure</b><span>ink on paper</span><span>50 × 70 cm</span></div></figure>` : ''}
+    ${list.map(a => `<a class="tile" href="#/work/${encodeURIComponent(a.id)}"><div class="frame"><img src="${esc(a.image)}" alt="${esc(a.title)}" loading="lazy" onload="this.classList.add('in')"></div>${caption(a)}</a>`).join('')}`;
 }
 
 async function artwork(id) {
@@ -26,6 +43,7 @@ async function artwork(id) {
       <img src="${esc(a.image)}" alt="${esc(a.title)}">
       <div>
         ${caption(a)}
+        ${svg('flourish', '0 0 600 140')}
         <p><a class="link" href="#enquire" id="open">enquire about this work</a></p>
         <form id="enquire" hidden>
           <label>name <input name="name" required autocomplete="name"></label>
@@ -36,6 +54,7 @@ async function artwork(id) {
         </form>
       </div>
     </div>`;
+  brush(view.querySelector('.flourish'), 'M-10 110C120 130 200 30 320 50S500 120 610 20', { max: 9, peaks: [[0.35, 0.12]], duration: 1800 });
   const form = view.querySelector('form');
   view.querySelector('#open').onclick = e => { e.preventDefault(); form.hidden = false; form.name.focus(); };
   form.onsubmit = async e => {
@@ -56,7 +75,8 @@ const PAGES = {
 };
 
 function page(name) {
-  view.innerHTML = `<div class="page">${PAGES[name]}</div>`;
+  view.innerHTML = `<div class="page">${PAGES[name]}</div>${svg('sweep closing', '0 0 1600 300')}`;
+  brush(view.querySelector('svg'), 'M-40 200C300 260 600 40 900 90S1400 260 1660 120', { max: 14, peaks: [[0.3, 0.12], [0.8, 0.08]], duration: 2200 });
   const form = view.querySelector('form');
   if (form) form.onsubmit = async e => {
     e.preventDefault();
@@ -70,6 +90,7 @@ function route() {
   const [, section = '', id] = location.hash.split('/');
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === (section || 'work')));
   window.scrollTo(0, 0);
+  view.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' });
   const done = section === 'work' && id ? artwork(decodeURIComponent(id)) : PAGES[section] ? page(section) : work();
   Promise.resolve(done).catch(() => { view.innerHTML = '<p class="page note">This page could not be found.</p>'; });
 }
