@@ -14,15 +14,38 @@ async function work() {
     <div class="filters" role="group" aria-label="Technique">${FILTERS.map(([k, l]) =>
       `<button data-t="${k}" aria-pressed="${k === 'all'}">${l}</button>`).join('')}</div>
     <div class="grid"></div>`;
-  const top = view.querySelector('svg');
-  // The long opening stroke, pressing twice like a brush, with a gold hairline trailing it.
-  brush(top, 'M-40 250C200 300 360 90 600 120S920 340 1120 230S1440 30 1660 70', { max: 24, peaks: [[0.2, 0.1], [0.66, 0.12]] });
-  brush(top, 'M-40 285C240 330 420 150 640 170S960 360 1160 270S1470 90 1660 110', { min: 0.6, max: 2.2, color: 'var(--gold)', delay: 700, duration: 2600 });
+  stage('all');
   await grid('all');
   view.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
     view.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    stage(b.dataset.t);
     grid(b.dataset.t);
   });
+}
+
+// The opening sweep follows the technique being looked at.
+const MAIN = 'M-40 250C200 300 360 90 600 120S920 340 1120 230S1440 30 1660 70';
+const ECHO = 'M-40 285C240 330 420 150 640 170S960 360 1160 270S1470 90 1660 110';
+const LEAF = 'M-40 120C260 60 480 260 760 230S1240 60 1660 200';
+function stage(t) {
+  const top = view.querySelector('.sweep');
+  top.innerHTML = '';
+  document.body.classList.toggle('night', t === 'ink-black');
+  const ink = { max: 24, peaks: [[0.2, 0.1], [0.66, 0.12]] };
+  if (t === 'watercolour') {
+    watercolour(top, [[260, 230, 150, '#C65A4A'], [470, 150, 110, '#E3A99B'], [880, 270, 170, '#C65A4A'], [1130, 200, 120, '#7F8F5A'], [1390, 110, 140, '#E3A99B'], [700, 120, 80, '#9AAA74']]);
+    brush(top, MAIN, { ...ink, max: 16, delay: 1400 });
+  } else if (t === 'gold') {
+    brush(top, MAIN, ink);
+    brush(top, LEAF, { min: 1, max: 12, peaks: [[0.55, 0.2]], color: 'var(--gold)', delay: 500, duration: 2800, grain: true });
+    brush(top, ECHO, { min: 0.6, max: 2.2, color: 'var(--gold)', delay: 900, duration: 2600 });
+  } else if (t === 'ink-black') {
+    brush(top, MAIN, ink);
+    brush(top, ECHO, { min: 0.6, max: 2.2, color: 'var(--silver)', delay: 700, duration: 2600 });
+  } else {
+    brush(top, MAIN, ink);
+    if (t === 'all') brush(top, ECHO, { min: 0.6, max: 2.2, color: 'var(--gold)', delay: 700, duration: 2600 });
+  }
 }
 
 async function grid(technique) {
@@ -86,6 +109,7 @@ function page(name) {
 function route() {
   const [, section = '', id] = location.hash.split('/');
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === (section || 'work')));
+  document.body.classList.remove('night');
   window.scrollTo(0, 0);
   view.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' });
   const done = section === 'work' && id ? artwork(decodeURIComponent(id)) : PAGES[section] ? page(section) : work();

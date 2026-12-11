@@ -63,3 +63,9 @@ h1 { font-size: 40px; line-height: 1.1; font-weight: 200; letter-spacing: -.01em
 .tile:hover .caption b, .tile:focus-visible .caption b { background-size: 24px 1px; }
 @media (prefers-reduced-motion: reduce) { .frame img { opacity: 1; transition: none; } }
 body { overflow-x: clip; }
+
+/* Black paper: the page turns night for white-ink works. */
+:root { --silver: #9A9A9E; }
+body { transition: background-color .8s ease, color .8s ease; }
+body.night { --paper: #0F0F10; --paper-raised: #1A1A1C; --ink: #F2EFEA; --ink-muted: #A8A29A; --hairline: #2E2C29; --gold: #C9A66B; --gold-text: #C9A66B; --silver: #C8C8CC; background: var(--paper); color: var(--ink); }
+html:has(body.night) { background: #0F0F10; transition: background-color .8s ease; }
