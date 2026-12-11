@@ -5,7 +5,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let uid = 0;
 
 // peaks: [[position 0..1, spread], ...] where the brush presses; min/max: stroke width in viewBox units.
-function brush(svg, d, { min = 0.8, max = 14, peaks = [[0.5, 0.18]], color = 'var(--ink)', duration = 2400, delay = 0, scroll = false, grain = false } = {}) {
+function brush(svg, d, { min = 0.8, max = 14, peaks = [[0.5, 0.18]], color = 'var(--ink)', duration = 2400, delay = 0, scroll = false } = {}) {
   const guide = document.createElementNS(NS, 'path');
   guide.setAttribute('d', d);
   svg.appendChild(guide);
@@ -26,8 +26,7 @@ function brush(svg, d, { min = 0.8, max = 14, peaks = [[0.5, 0.18]], color = 'va
     <mask id="${id}" maskUnits="userSpaceOnUse" x="${vb.x - 50}" y="${vb.y - 50}" width="${vb.width + 100}" height="${vb.height + 100}">
       <path d="${d}" fill="none" stroke="#fff" stroke-width="${max * 2}" stroke-linecap="round" stroke-dasharray="${len} ${len}" stroke-dashoffset="${len}"/>
     </mask>
-    ${grain ? `<filter id="${id}-g"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="${uid}"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.1"/><feComposite in="SourceGraphic" operator="in"/></filter>` : ''}
-    <path mask="url(#${id})" ${grain ? `filter="url(#${id}-g)"` : ''} style="fill:${color}" d="M${left.join('L')}L${right.reverse().join('L')}Z"/>`);
+    <path mask="url(#${id})" style="fill:${color}" d="M${left.join('L')}L${right.reverse().join('L')}Z"/>`);
   const reveal = svg.querySelector(`#${id} path`);
   const set = f => reveal.setAttribute('stroke-dashoffset', len * (1 - f));
 
@@ -47,40 +46,51 @@ function brush(svg, d, { min = 0.8, max = 14, peaks = [[0.5, 0.18]], color = 'va
   update();
 }
 
-// Watercolour: pigment blooms that spread out like wet paint, with ragged edges, a darker
-// rim where the pigment dries, and paper grain. blooms: [[x, y, radius, colour], ...]
-function watercolour(svg, blooms) {
+// Watercolour roses and leaves in the manner of her poppy and rose paintings: layered petals
+// that bloom open, a loose spiral at the heart, wet edges, a darker rim and paper grain.
+// flowers: [[x, y, size], ...]; leaves: [[x, y, length, angle], ...]
+function watercolour(svg, flowers, leaves) {
   const id = `wc-${++uid}`;
   svg.insertAdjacentHTML('beforeend', `
-    <filter id="${id}" x="-60%" y="-60%" width="220%" height="220%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" seed="${uid}" result="flow"/>
-      <feDisplacementMap in="SourceGraphic" in2="flow" scale="90" xChannelSelector="R" yChannelSelector="G" result="wet"/>
-      <feGaussianBlur in="wet" stdDeviation="2.5" result="soft"/>
-      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="${uid + 9}"/>
-      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.1 1.35" result="paper"/>
+    <filter id="${id}" x="-40%" y="-40%" width="180%" height="180%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="${uid}" result="flow"/>
+      <feDisplacementMap in="SourceGraphic" in2="flow" scale="18" xChannelSelector="R" yChannelSelector="G" result="wet"/>
+      <feGaussianBlur in="wet" stdDeviation="0.9" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="${uid + 9}"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.9 1.3" result="paper"/>
       <feComposite in="soft" in2="paper" operator="in"/>
     </filter>`);
-  const els = blooms.map(([x, y, r, c], i) => {
-    const g = document.createElementNS(NS, 'g');
-    g.setAttribute('filter', `url(#${id})`);
-    g.style.mixBlendMode = 'multiply';
-    g.innerHTML = `<ellipse cx="${x}" cy="${y}" fill="${c}" fill-opacity=".32"/>
-      <ellipse cx="${x}" cy="${y}" fill="none" stroke="${c}" stroke-opacity=".5" stroke-width="5"/>
-      <ellipse cx="${x - r * 0.15}" cy="${y + r * 0.1}" fill="${c}" fill-opacity=".22"/>`;
-    svg.appendChild(g);
-    return { g, r, delay: i * 260 };
+  const wash = (shape, fill, a, rim) => `<g style="mix-blend-mode:multiply">${shape.replace('/>', ` fill="${fill}" fill-opacity="${a}" stroke="${rim}" stroke-opacity=".3" stroke-width="1.4"/>`)}</g>`;
+  const items = [];
+  const add = (x, y, inner, delay) => {
+    const outer = document.createElementNS(NS, 'g');
+    outer.setAttribute('filter', `url(#${id})`);
+    outer.innerHTML = `<g transform="translate(${x} ${y}) scale(0)">${inner}</g>`;
+    svg.appendChild(outer);
+    items.push({ g: outer.firstChild, x, y, delay });
+  };
+  leaves.forEach(([x, y, L, deg], i) => add(x, y, `<g transform="rotate(${deg})">
+      ${wash(`<path d="M0 0Q${L / 2} ${-L / 3} ${L} 0Q${L / 2} ${L / 3} 0 0Z"/>`, '#7F9A55', 0.5, '#4F6B33')}
+      <path d="M2 0Q${L / 2} ${-L / 20} ${L - 4} 0" fill="none" stroke="#4F6B33" stroke-opacity=".5" stroke-width="1"/></g>`, 300 + i * 180));
+  flowers.forEach(([x, y, s], i) => {
+    let petals = '';
+    for (let k = 0; k < 7; k++) {          // outer petals, then a tighter inner ring
+      const a = k * 51 + i * 23, d = s * 0.32, r = k % 2 ? '#F6B3A8' : '#EE7F72';
+      petals += `<g transform="rotate(${a}) translate(${d} 0)">${wash(`<ellipse rx="${s * 0.42}" ry="${s * 0.3}"/>`, r, 0.36, '#D45A4E')}</g>`;
+    }
+    for (let k = 0; k < 4; k++) petals += `<g transform="rotate(${k * 90 + 30}) translate(${s * 0.14} 0)">${wash(`<ellipse rx="${s * 0.24}" ry="${s * 0.17}"/>`, '#E2645B', 0.4, '#C04238')}</g>`;
+    let sp = 'M0 0';
+    for (let t = 0; t < 14; t += 0.35) sp += `L${(Math.cos(t) * t * s * 0.032).toFixed(1)} ${(Math.sin(t) * t * s * 0.026).toFixed(1)}`;
+    add(x, y, `${petals}<path d="${sp}" fill="none" stroke="#C04238" stroke-opacity=".45" stroke-width="1.2"/>`, i * 220);
   });
-  const grow = (k, e) => e.g.querySelectorAll('ellipse').forEach((el, j) => {
-    const r = e.r * k * (j === 2 ? 0.55 : 1);
-    el.setAttribute('rx', r * 1.25); el.setAttribute('ry', r * 0.8);
-  });
-  if (reduced) return els.forEach(e => grow(1, e));
+  const set = (e, k) => e.g.setAttribute('transform', `translate(${e.x} ${e.y}) scale(${k.toFixed(3)})`);
+  if (reduced) return items.forEach(e => set(e, 1));
   const start = performance.now();
   const tick = now => {
     let busy = false;
-    for (const e of els) {
-      const x = Math.min(1, Math.max(0, (now - start - e.delay) / 3200));
-      grow(1 - (1 - x) ** 4, e);   // fast at first, then creeping, like paint soaking into paper
+    for (const e of items) {
+      const x = Math.min(1, Math.max(0, (now - start - e.delay) / 2600));
+      set(e, 1 - (1 - x) ** 4);   // opens fast, then settles, like paint soaking into paper
       busy ||= x < 1;
     }
     if (busy && svg.isConnected) requestAnimationFrame(tick);

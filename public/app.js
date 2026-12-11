@@ -26,19 +26,23 @@ async function work() {
 // The opening sweep follows the technique being looked at.
 const MAIN = 'M-40 250C200 300 360 90 600 120S920 340 1120 230S1440 30 1660 70';
 const ECHO = 'M-40 285C240 330 420 150 640 170S960 360 1160 270S1470 90 1660 110';
-const LEAF = 'M-40 120C260 60 480 260 760 230S1240 60 1660 200';
+const RIBBON = 'M-40 170C240 120 470 290 720 260C880 240 930 130 870 105C800 80 760 190 850 235C1000 310 1260 110 1660 160';
 function stage(t) {
   const top = view.querySelector('.sweep');
-  top.innerHTML = '';
+  top.innerHTML = `<defs><linearGradient id="leaf" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1600" y2="120">
+    <stop offset="0" stop-color="#8A6A35"/><stop offset=".22" stop-color="#E9CF93"/><stop offset=".4" stop-color="#A9844B"/>
+    <stop offset=".58" stop-color="#F2DDA4"/><stop offset=".78" stop-color="#9C7A42"/><stop offset="1" stop-color="#D8B878"/></linearGradient></defs>`;
   document.body.classList.toggle('night', t === 'ink-black');
   const ink = { max: 24, peaks: [[0.2, 0.1], [0.66, 0.12]] };
   if (t === 'watercolour') {
-    watercolour(top, [[260, 230, 150, '#C65A4A'], [470, 150, 110, '#E3A99B'], [880, 270, 170, '#C65A4A'], [1130, 200, 120, '#7F8F5A'], [1390, 110, 140, '#E3A99B'], [700, 120, 80, '#9AAA74']]);
-    brush(top, MAIN, { ...ink, max: 16, delay: 1400 });
+    watercolour(top,
+      [[170, 260, 80], [330, 300, 55], [560, 285, 95], [800, 205, 60], [1020, 300, 85], [1270, 170, 65], [1460, 250, 80]],
+      [[230, 300, 100, 20], [400, 255, 85, -40], [640, 215, 105, -70], [860, 245, 85, 30], [1100, 255, 100, -30], [1330, 205, 85, 40], [1520, 300, 95, -20]]);
+    brush(top, MAIN, { ...ink, max: 14, delay: 1600 });
   } else if (t === 'gold') {
+    // Like the Gold ribbon painting: a gilded ribbon loops around the black line.
     brush(top, MAIN, ink);
-    brush(top, LEAF, { min: 1, max: 12, peaks: [[0.55, 0.2]], color: 'var(--gold)', delay: 500, duration: 2800, grain: true });
-    brush(top, ECHO, { min: 0.6, max: 2.2, color: 'var(--gold)', delay: 900, duration: 2600 });
+    brush(top, RIBBON, { min: 0.8, max: 7, peaks: [[0.3, 0.12], [0.62, 0.1], [0.85, 0.08]], color: 'url(#leaf)', delay: 600, duration: 3000 });
   } else if (t === 'ink-black') {
     brush(top, MAIN, ink);
     brush(top, ECHO, { min: 0.6, max: 2.2, color: 'var(--silver)', delay: 700, duration: 2600 });
