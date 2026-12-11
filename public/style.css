@@ -69,3 +69,6 @@ body { overflow-x: clip; }
 body { transition: background-color .8s ease, color .8s ease; }
 body.night { --paper: #0F0F10; --paper-raised: #1A1A1C; --ink: #F2EFEA; --ink-muted: #A8A29A; --hairline: #2E2C29; --gold: #C9A66B; --gold-text: #C9A66B; --silver: #C8C8CC; background: var(--paper); color: var(--ink); }
 html:has(body.night) { background: #0F0F10; transition: background-color .8s ease; }
+/* Gold lines: a flat yellow gold, closer to real gold leaf than the amber UI token. */
+:root { --leaf: #D4AF37; }
+body.night { --leaf: #E0BE4E; }

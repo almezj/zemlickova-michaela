@@ -41,10 +41,10 @@ function stage(t) {
     // Variants while choosing: ?gold=a (second stroke in gold), b (the one line in gold), c (gold line on black paper).
     const v = new URLSearchParams(location.search).get('gold') || 'a';
     if (v === 'c') document.body.classList.add('night');
-    if (v !== 'a') brush(top, MAIN, { ...ink, color: 'var(--gold)' });
+    if (v !== 'a') brush(top, MAIN, { ...ink, color: 'var(--leaf)' });
     else {
       brush(top, MAIN, ink);
-      brush(top, SECOND, { min: 0.6, max: 12, peaks: [[0.4, 0.12]], color: 'var(--gold)', delay: 600, duration: 2600 });
+      brush(top, SECOND, { min: 0.6, max: 12, peaks: [[0.4, 0.12]], color: 'var(--leaf)', delay: 600, duration: 2600 });
     }
   } else if (t === 'ink-black') {
     brush(top, MAIN, ink);
