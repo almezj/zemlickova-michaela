@@ -34,9 +34,9 @@ function stage(t) {
   const ink = { max: 24, peaks: [[0.2, 0.1], [0.66, 0.12]] };
   if (t === 'watercolour') {
     watercolour(top,
-      [[170, 260, 80], [330, 300, 55], [560, 285, 95], [800, 205, 60], [1020, 300, 85], [1270, 170, 65], [1460, 250, 80]],
-      [[230, 300, 100, 20], [400, 255, 85, -40], [640, 215, 105, -70], [860, 245, 85, 30], [1100, 255, 100, -30], [1330, 205, 85, 40], [1520, 300, 95, -20]]);
-    brush(top, MAIN, { ...ink, max: 14, delay: 1600 });
+      [[190, 215, 105], [560, 235, 120], [1010, 245, 115], [1420, 190, 105]],
+      [[260, 270, 120, 15], [470, 200, 110, -35], [690, 265, 125, 10], [880, 200, 110, -45], [1130, 270, 120, 20], [1300, 160, 110, -30], [1520, 255, 110, 25]]);
+    brush(top, MAIN, { ...ink, max: 14, delay: 2600 });
   } else if (t === 'gold') {
     // Variants while choosing: ?gold=a (second stroke in gold), b (the one line in gold), c (gold line on black paper).
     const v = new URLSearchParams(location.search).get('gold') || 'a';

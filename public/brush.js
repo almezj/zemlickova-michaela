@@ -46,55 +46,61 @@ function brush(svg, d, { min = 0.8, max = 14, peaks = [[0.5, 0.18]], color = 'va
   update();
 }
 
-// Watercolour roses and leaves in the manner of her poppy and rose paintings: layered petals
-// that bloom open, a loose spiral at the heart, wet edges, a darker rim and paper grain.
-// flowers: [[x, y, size], ...]; leaves: [[x, y, length, angle], ...]
+// Watercolour flowers the way she paints them: loose wet washes that spread into the paper and
+// merge into a bloom, pigment pooling darker at the edges, paper grain, then a thin coloured line
+// drawn loosely over the wash. flowers: [[x, y, size], ...]; leaves: [[x, y, length, angle], ...]
 function watercolour(svg, flowers, leaves) {
   const id = `wc-${++uid}`;
   svg.insertAdjacentHTML('beforeend', `
-    <filter id="${id}" x="-40%" y="-40%" width="180%" height="180%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="${uid}" result="flow"/>
-      <feDisplacementMap in="SourceGraphic" in2="flow" scale="18" xChannelSelector="R" yChannelSelector="G" result="wet"/>
-      <feGaussianBlur in="wet" stdDeviation="0.9" result="soft"/>
-      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="${uid + 9}"/>
-      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.9 1.3" result="paper"/>
+    <filter id="${id}" x="-60%" y="-60%" width="220%" height="220%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="4" seed="${uid}" result="flow"/>
+      <feDisplacementMap in="SourceGraphic" in2="flow" scale="55" xChannelSelector="R" yChannelSelector="G" result="wet"/>
+      <feGaussianBlur in="wet" stdDeviation="1.8" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="${uid + 9}"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1 1.35" result="paper"/>
       <feComposite in="soft" in2="paper" operator="in"/>
     </filter>`);
-  const wash = (shape, fill, a, rim) => `<g style="mix-blend-mode:multiply">${shape.replace('/>', ` fill="${fill}" fill-opacity="${a}" stroke="${rim}" stroke-opacity=".3" stroke-width="1.4"/>`)}</g>`;
-  const items = [];
-  const add = (x, y, inner, delay) => {
-    const outer = document.createElementNS(NS, 'g');
-    outer.setAttribute('filter', `url(#${id})`);
-    outer.innerHTML = `<g transform="translate(${x} ${y}) scale(0)">${inner}</g>`;
-    svg.appendChild(outer);
-    items.push({ g: outer.firstChild, x, y, delay });
+  let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const blobs = [];   // every wash grows from 0 to its radius: [element, rx, ry, start]
+  const wash = (x, y, rx, ry, rot, fill, a, rim, start) => {
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('filter', `url(#${id})`);
+    g.style.mixBlendMode = 'multiply';
+    g.innerHTML = `<ellipse transform="translate(${x} ${y}) rotate(${rot})" fill="${fill}" fill-opacity="${a}"/>
+      <ellipse transform="translate(${x} ${y}) rotate(${rot})" fill="none" stroke="${rim}" stroke-opacity=".45" stroke-width="3.5"/>`;
+    svg.appendChild(g);
+    blobs.push([g, rx, ry, start]);
   };
-  leaves.forEach(([x, y, L, deg], i) => add(x, y, `<g transform="rotate(${deg})">
-      ${wash(`<path d="M0 0Q${L / 2} ${-L / 3} ${L} 0Q${L / 2} ${L / 3} 0 0Z"/>`, '#7F9A55', 0.5, '#4F6B33')}
-      <path d="M2 0Q${L / 2} ${-L / 20} ${L - 4} 0" fill="none" stroke="#4F6B33" stroke-opacity=".5" stroke-width="1"/></g>`, 300 + i * 180));
-  flowers.forEach(([x, y, s], i) => {
-    let petals = '';
-    for (let k = 0; k < 7; k++) {          // outer petals, then a tighter inner ring
-      const a = k * 51 + i * 23, d = s * 0.32, r = k % 2 ? '#F6B3A8' : '#EE7F72';
-      petals += `<g transform="rotate(${a}) translate(${d} 0)">${wash(`<ellipse rx="${s * 0.42}" ry="${s * 0.3}"/>`, r, 0.36, '#D45A4E')}</g>`;
-    }
-    for (let k = 0; k < 4; k++) petals += `<g transform="rotate(${k * 90 + 30}) translate(${s * 0.14} 0)">${wash(`<ellipse rx="${s * 0.24}" ry="${s * 0.17}"/>`, '#E2645B', 0.4, '#C04238')}</g>`;
-    let sp = 'M0 0';
-    for (let t = 0; t < 14; t += 0.35) sp += `L${(Math.cos(t) * t * s * 0.032).toFixed(1)} ${(Math.sin(t) * t * s * 0.026).toFixed(1)}`;
-    add(x, y, `${petals}<path d="${sp}" fill="none" stroke="#C04238" stroke-opacity=".45" stroke-width="1.2"/>`, i * 220);
+  leaves.forEach(([x, y, L, deg], i) => {
+    const r = deg * Math.PI / 180;
+    wash(x + Math.cos(r) * L / 2, y + Math.sin(r) * L / 2, L / 2, L / 5, deg, '#8FA463', 0.42, '#5E7A3C', 500 + i * 200);
   });
-  const set = (e, k) => e.g.setAttribute('transform', `translate(${e.x} ${e.y}) scale(${k.toFixed(3)})`);
-  if (reduced) return items.forEach(e => set(e, 1));
+  const lines = [];
+  flowers.forEach(([x, y, s], i) => {
+    const t0 = i * 260;
+    for (let k = 0; k < 5; k++) {             // loose petals around the heart, merging while wet
+      const a = k * 72 + rnd() * 40, d = s * (0.3 + rnd() * 0.15);
+      wash(x + Math.cos(a * Math.PI / 180) * d, y + Math.sin(a * Math.PI / 180) * d * 0.8, s * (0.45 + rnd() * 0.15), s * (0.36 + rnd() * 0.1), a,
+        k % 2 ? '#F2B2A6' : '#EC8E82', 0.38, '#D8574B', t0 + k * 120);
+    }
+    wash(x, y, s * 0.3, s * 0.24, rnd() * 90, '#DF6A5E', 0.5, '#B8392F', t0 + 500);   // pigment pooled in the heart
+    let d = `M${x} ${y}`;                      // her loose line: a spiral heart opening into a petal curve
+    for (let t = 0.4; t < 10; t += 0.25) { const r = s * 0.0042 * t * t; d += `L${(x + Math.cos(t + i) * r).toFixed(1)} ${(y + Math.sin(t + i) * r * 0.8).toFixed(1)}`; }
+    lines.push([d, t0 + 1500]);
+  });
+
+  const grow = (b, k) => b[0].querySelectorAll('ellipse').forEach(e => { e.setAttribute('rx', b[1] * k); e.setAttribute('ry', b[2] * k); });
+  lines.forEach(([d, delay]) => brush(svg, d, { min: 0.4, max: 2.2, peaks: [[0.6, 0.25]], color: '#C0473C', delay, duration: 1400 }));
+  if (reduced) return blobs.forEach(b => grow(b, 1));
   const start = performance.now();
   const tick = now => {
     let busy = false;
-    for (const e of items) {
-      const x = Math.min(1, Math.max(0, (now - start - e.delay) / 2600));
-      set(e, 1 - (1 - x) ** 4);   // opens fast, then settles, like paint soaking into paper
+    for (const b of blobs) {
+      const x = Math.min(1, Math.max(0, (now - start - b[3]) / 3200));
+      grow(b, 1 - (1 - x) ** 4);   // spreads fast while wet, then creeps to a stop
       busy ||= x < 1;
     }
     if (busy && svg.isConnected) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
 }
-
