@@ -1,0 +1,14 @@
+// Static build for GitHub Pages: public/ plus the read-only API as plain JSON files, in dist/.
+// Forms (enquiries, newsletter, print checkout) need server.js and say so on a static host.
+const fs = require('node:fs');
+const path = require('node:path');
+
+const dist = path.join(__dirname, 'dist');
+fs.rmSync(dist, { recursive: true, force: true });
+fs.cpSync(path.join(__dirname, 'public'), dist, { recursive: true });
+fs.mkdirSync(path.join(dist, 'api'));
+for (const name of ['artworks', 'series', 'site']) {
+  fs.copyFileSync(path.join(__dirname, 'data', `${name}.json`), path.join(dist, 'api', name));
+}
+fs.writeFileSync(path.join(dist, '.nojekyll'), '');
+console.log('built dist/');

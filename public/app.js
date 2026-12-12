@@ -1,7 +1,17 @@
 // Frontend: a tiny hash router over the backend API.
 const view = document.getElementById('view');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+// Paths are relative so the site also works as static files under a sub-path (GitHub Pages).
 const api = p => fetch(p).then(r => r.ok ? r.json() : Promise.reject(r));
+const ARTWORKS = api('api/artworks');
+// Forms post to the Node backend; on a static host there is none, so say where to write instead.
+async function post(url, body) {
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json();
+    return r.ok ? { ok: true, ...j } : { ok: false, error: j.error };
+  } catch { return { ok: false, error: `Sending is not switched on yet. Please write to Michaela on Instagram, @${site.instagram}.` }; }
+}
 
 // Language: cz shows prices in CZK, en and de in EUR. Originals are priced in CZK (data/artworks.json),
 // prints in EUR (data/site.json); the other currency uses site.json's fixed rate, rounded.
@@ -21,7 +31,7 @@ const seriesTitle = s => lang === 'cz' ? s.title_cs : s.title;
 const tiles = list => `<div class="grid${list.filter(a => a.landscape).length > list.length / 2 ? ' wide' : ''}">${list.map(a => `<a class="tile" href="#/work/${encodeURIComponent(a.id)}"><div class="frame"><img src="${esc(a.image)}" alt="${esc(a.title)}" loading="lazy" onload="this.classList.add('in')" onerror="this.parentNode.classList.add('empty')"></div>${caption(a)}</a>`).join('')}</div>`;
 
 async function work() {
-  const [list, groups] = await Promise.all([api('/api/artworks'), api('/api/series')]);
+  const [list, groups] = await Promise.all([ARTWORKS, api('api/series')]);
   view.innerHTML = `
     ${svg('sweep', '0 0 1600 360')}
     ${groups.map(s => { const w = list.filter(a => a.series === s.id); return w.length ? `
@@ -35,7 +45,8 @@ async function work() {
 }
 
 async function seriesPage(id) {
-  const [groups, list] = await Promise.all([api('/api/series'), api(`/api/artworks?series=${encodeURIComponent(id)}`)]);
+  const [groups, all] = await Promise.all([api('api/series'), ARTWORKS]);
+  const list = all.filter(a => a.series === id);
   const s = groups.find(s => s.id === id);
   if (!s) throw new Error('no series');
   view.innerHTML = `
@@ -55,8 +66,8 @@ function bindNewsletter() {
   const f = view.querySelector('.first-look');
   f.onsubmit = async e => {
     e.preventDefault();
-    const r = await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: f.email.value }) });
-    f.querySelector('[role=status]').textContent = r.ok ? 'Thank you. You will see the next series first.' : (await r.json()).error;
+    const r = await post('api/subscribe', { email: f.email.value });
+    f.querySelector('[role=status]').textContent = r.ok ? 'Thank you. You will see the next series first.' : r.error;
     if (r.ok) f.reset();
   };
 }
@@ -64,13 +75,14 @@ function bindNewsletter() {
 // The opening sweep: her single black line.
 const MAIN = 'M-40 250C200 300 360 90 600 120S920 340 1120 230S1440 30 1660 70';
 
-const SITE = api('/api/site');
+const SITE = api('api/site');
 let site;
 const igUrl = () => site.instagram ? `https://www.instagram.com/${encodeURIComponent(site.instagram)}/` : 'https://www.instagram.com/';
 const instagram = () => `<a class="ig" href="${igUrl()}" target="_blank" rel="noopener"><span class="label">instagram</span><span class="handle">@${esc(site.instagram || 'instagram-handle')}</span></a>`;
 
 async function artwork(id) {
-  const a = await api(`/api/artworks/${encodeURIComponent(id)}`);
+  const a = (await ARTWORKS).find(a => a.id === id);
+  if (!a) throw new Error('no artwork');
   const left = Math.max(0, site.edition - (a.printsSold || 0));
   view.innerHTML = `
     <div class="work">
@@ -112,9 +124,8 @@ async function artwork(id) {
     e.preventDefault();
     const status = buy.querySelector('[role=status]');
     status.textContent = '';
-    const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ artworkId: a.id, printId: buy.printId.value, currency: czk() ? 'czk' : 'eur' }) });
-    const j = await r.json();
-    if (r.ok) location.href = j.url; else status.textContent = j.error;
+    const r = await post('api/checkout', { artworkId: a.id, printId: buy.printId.value, currency: czk() ? 'czk' : 'eur' });
+    if (r.ok) location.href = r.url; else status.textContent = r.error;
   };
   // The enquiry form stays folded away under its button and opens with a short slide.
   const panel = view.querySelector('#enquiry'), open = view.querySelector('#open-enquiry');
@@ -125,8 +136,8 @@ async function artwork(id) {
   form.onsubmit = async e => {
     e.preventDefault();
     const body = Object.fromEntries(new FormData(form));
-    const r = await fetch('/api/enquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, artworkId: a.id }) });
-    form.querySelector('#status').textContent = r.ok ? 'Thank you. Michaela will reply soon.' : (await r.json()).error;
+    const r = await post('api/enquiries', { ...body, artworkId: a.id });
+    form.querySelector('#status').textContent = r.ok ? 'Thank you. Michaela will reply soon.' : r.error;
     if (r.ok) form.reset();
   };
 }

@@ -2,3 +2,4 @@ node_modules/
 data/enquiries.jsonl
 .DS_Store
 data/subscribers.jsonl
+dist/
