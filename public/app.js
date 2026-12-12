@@ -137,21 +137,11 @@ const PAGES = {
     <h2>press</h2><ul class="plain">${site.press.map(m => `<li><a class="link" href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.title)}</a></li>`).join('')}</ul>`,
   thanks: `<h1>thank you</h1><p>Your print is on its way to being made. You will receive a confirmation by email.</p>`,
   exhibitions: () => `<h1>exhibitions</h1><dl class="years">${site.exhibitions.map(e => `<dt>${esc(e.year)}</dt><dd>${e.link ? `<a class="link" href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e[lang === 'cz' ? 'title_cs' : 'title_en'])}</a>` : esc(e[lang === 'cz' ? 'title_cs' : 'title_en'])}</dd>`).join('')}</dl>`,
-  contact: `<h1>contact</h1><p>For a work, a commission or an exhibition, write a few lines from any artwork page, or use the form below.</p>
-    <form id="contact"><label>name <input name="name" required></label><label>email <input name="email" type="email" required></label>
-    <label>message <textarea name="message" rows="5" required></textarea></label><button class="outline">send</button><p class="note" role="status"></p></form>`,
 };
 
 function page(name) {
   view.innerHTML = `<div class="page">${typeof PAGES[name] === 'function' ? PAGES[name]() : PAGES[name]}</div>${svg('sweep closing', '0 0 1600 300')}`;
   brush(view.querySelector('svg'), 'M-40 200C300 260 600 40 900 90S1400 260 1660 120', { max: 14, peaks: [[0.3, 0.12], [0.8, 0.08]], duration: 2200 });
-  const form = view.querySelector('form');
-  if (form) form.onsubmit = async e => {
-    e.preventDefault();
-    const r = await fetch('/api/enquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
-    form.querySelector('[role=status]').textContent = r.ok ? 'Thank you. Michaela will reply soon.' : (await r.json()).error;
-    if (r.ok) form.reset();
-  };
 }
 
 function route() {
