@@ -38,13 +38,9 @@ function stage(t) {
   const sheet = () => brush(top, MAIN, { min: 4, max: 120, peaks: [[0.3, 0.22], [0.72, 0.22]], color: '#151515', duration: 1800 });
   const onSheet = { ...ink, max: 14, delay: 1300 };
   if (t === 'watercolour') {
-    // Her own roses and leaves from "Among poppies", strung along the line.
-    watercolour(top, '/img/roses.jpg',
-      [[118, 403, 43], [401, 382, 36], [550, 434, 42], [103, 578, 46], [327, 432, 28], [475, 403, 18], [218, 547, 22], [134, 518, 17]],
-      [[0, 170, 215, 1.5], [7, 255, 285, 1.5], [4, 330, 150, 1.4, 1], [2, 560, 235, 1.6], [5, 650, 290, 1.5],
-       [3, 820, 160, 1.4, 1], [6, 940, 245, 1.5], [1, 1050, 270, 1.6], [4, 1160, 170, 1.5], [0, 1330, 120, 1.4, 1],
-       [7, 1420, 200, 1.5, 1], [2, 1510, 110, 1.4, 1]]);
-    brush(top, MAIN, { ...ink, max: 14, delay: 1800 });
+    // Line first, then one wash laid in behind part of it, like her process.
+    wash(top, { cx: 720, cy: 190, rx: 240, ry: 64, rot: -8, light: '#FCEAE6', color: '#F4C6BE', rim: '#D7796D', delay: 2000 });
+    brush(top, MAIN, ink);
   } else if (t === 'gold') {
     // Variants while choosing: ?gold=a (second stroke in gold), b (the one line in gold), c (gold line inside a broad black stroke).
     const v = GOLD;

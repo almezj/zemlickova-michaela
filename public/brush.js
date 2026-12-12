@@ -46,35 +46,27 @@ function brush(svg, d, { min = 0.8, max = 14, peaks = [[0.5, 0.18]], color = 'va
   update();
 }
 
-// Watercolour roses cut straight out of her painting (img/roses.jpg, 643 × 744), each revealed by a
-// circle that opens from its heart like a wash spreading. Paper is lifted to pure white and multiplied,
-// so only her pigment shows. pieces: [[cx, cy, r] in the painting]; place: [[piece, x, y, scale, flip], ...]
-function watercolour(svg, src, pieces, place) {
-  const id = `wc-${++uid}`;
+// One watercolour wash laid in after the line, the way she paints: flat transparent pigment with a hard,
+// irregular wet edge where the colour pools darker, no blur. It spreads from its centre while wet.
+function wash(svg, { cx, cy, rx, ry, rot = 0, light, color, rim, delay = 0, duration = 1800 }) {
+  const id = `wash-${++uid}`;
   svg.insertAdjacentHTML('beforeend', `
-    <filter id="${id}"><feComponentTransfer>
-      <feFuncR type="linear" slope="1.1"/><feFuncG type="linear" slope="1.1"/><feFuncB type="linear" slope="1.1"/>
-    </feComponentTransfer></filter>
-    <radialGradient id="${id}-edge"><stop offset=".86" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`);
-  const holes = place.map(([k, x, y, sc, flip], i) => {
-    const [cx, cy, r] = pieces[k];
-    svg.insertAdjacentHTML('beforeend', `
-      <mask id="${id}-${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="643" height="744"><circle cx="${cx}" cy="${cy}" r="0" fill="url(#${id}-edge)"/></mask>
-      <g transform="translate(${x} ${y}) scale(${flip ? -sc : sc} ${sc}) translate(${-cx} ${-cy})" style="mix-blend-mode:multiply">
-        <image href="${src}" width="643" height="744" filter="url(#${id})" mask="url(#${id}-${i})"/>
-      </g>`);
-    return [svg.querySelector(`#${id}-${i} circle`), r, i * 220];
-  });
-  if (reduced) return holes.forEach(([c, r]) => c.setAttribute('r', r));
-  const start = performance.now();
-  const tick = now => {
-    let busy = false;
-    for (const [c, r, delay] of holes) {
-      const x = Math.min(1, Math.max(0, (now - start - delay) / 1600));
-      c.setAttribute('r', r * (1 - (1 - x) ** 3));
-      busy ||= x < 1;
-    }
-    if (busy && svg.isConnected) requestAnimationFrame(tick);
-  };
+    <filter id="${id}" x="-25%" y="-50%" width="150%" height="200%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.012" numOctaves="3" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="70" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <linearGradient id="${id}-g" x1="0" y1="0" x2=".6" y2="1">
+      <stop offset="0" stop-color="${light}"/><stop offset=".55" stop-color="${color}"/><stop offset="1" stop-color="${rim}" stop-opacity=".45"/>
+    </linearGradient>
+    <g filter="url(#${id})" style="mix-blend-mode:multiply">
+      <g id="${id}-s" transform="translate(${cx} ${cy}) rotate(${rot}) scale(0)">
+        <ellipse rx="${rx}" ry="${ry}" fill="url(#${id}-g)" stroke="${rim}" stroke-opacity=".7" stroke-width="2"/>
+      </g>
+    </g>`);
+  const g = svg.querySelector(`#${id}-s`);
+  const set = k => g.setAttribute('transform', `translate(${cx} ${cy}) rotate(${rot}) scale(${k})`);
+  if (reduced) return set(1);
+  const start = performance.now() + delay;
+  const tick = now => { const x = Math.min(1, Math.max(0, (now - start) / duration)); set(1 - (1 - x) ** 4); if (x < 1 && svg.isConnected) requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 }
