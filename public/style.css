@@ -18,7 +18,8 @@ nav { display: flex; gap: 28px; font-size: 13px; line-height: 20px; font-weight:
 nav a { text-decoration: none; padding-bottom: 3px; }
 nav a.on { background: linear-gradient(var(--gold), var(--gold)) 0 100%/100% 1px no-repeat; }
 .lang { color: var(--ink-muted); }
-.lang b { font-weight: 500; color: var(--ink); }
+.lang a { color: inherit; text-decoration: none; }
+.lang a.on { font-weight: 500; color: var(--ink); }
 
 .filters { display: flex; gap: 22px; margin: var(--space-1) 0 var(--space-3); font-size: 13px; font-weight: 400; flex-wrap: wrap; }
 .filters button { all: unset; cursor: pointer; color: var(--ink-muted); padding-bottom: 3px; }

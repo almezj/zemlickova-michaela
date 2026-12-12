@@ -43,7 +43,10 @@ async function handle(req, res) {
     const a = artworks().find(a => a.id === b.artworkId);
     const s = site(), print = s.prints.find(p => p.id === b.printId);
     if (!a || !print) return send(res, 400, { error: 'unknown artwork or print size' });
-    // Prices come from data/site.json, never from the browser.
+    // Prices come from data/site.json, never from the browser. The Czech site pays in CZK:
+    // the euro price at the site.json rate, rounded to 10 Kč (Stripe counts CZK in haléře).
+    const czk = b.currency === 'czk';
+    const amount = czk ? Math.round(print.price / 100 * s.czkPerEur / 10) * 1000 : print.price;
     if (!process.env.STRIPE_SECRET_KEY) return send(res, 503, { error: 'Online payment is not switched on yet. Please use the enquiry form.' });
     const origin = process.env.SITE_URL || `http://${req.headers.host}`;
     const form = new URLSearchParams({
@@ -51,8 +54,8 @@ async function handle(req, res) {
       success_url: `${origin}/#/thanks`,
       cancel_url: `${origin}/#/work/${encodeURIComponent(a.id)}`,
       'line_items[0][quantity]': '1',
-      'line_items[0][price_data][currency]': s.currency,
-      'line_items[0][price_data][unit_amount]': String(print.price),
+      'line_items[0][price_data][currency]': czk ? 'czk' : s.currency,
+      'line_items[0][price_data][unit_amount]': String(amount),
       'line_items[0][price_data][product_data][name]': `${a.title}: fine art print, ${print.label}`,
       'shipping_address_collection[allowed_countries][0]': 'CZ',
       'shipping_address_collection[allowed_countries][1]': 'SK',

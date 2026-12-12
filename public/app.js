@@ -4,8 +4,13 @@ const FILTERS = [['all', 'all'], ['ink-white', 'ink on white'], ['ink-black', 'i
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const api = p => fetch(p).then(r => r.ok ? r.json() : Promise.reject(r));
 
-// Originals are priced in CZK (data/artworks.json); the euro figure uses the fixed rate in data/site.json, rounded to 50.
-const original = a => a.price ? `${new Intl.NumberFormat('cs', { style: 'currency', currency: 'CZK', maximumFractionDigits: 0 }).format(a.price)} · about ${new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(Math.round(a.price / site.czkPerEur / 50) * 50)}` : '';
+// Language: cz shows prices in CZK, en and de in EUR. Originals are priced in CZK (data/artworks.json),
+// prints in EUR (data/site.json); the other currency uses site.json's fixed rate, rounded.
+let lang = localStorage.getItem('lang') || (navigator.language.startsWith('cs') ? 'cz' : 'en');
+const czk = () => lang === 'cz';
+const fmt = (n, cur) => new Intl.NumberFormat(czk() ? 'cs' : lang === 'de' ? 'de' : 'en', { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(n);
+const original = a => czk() ? fmt(a.price, 'CZK') : fmt(Math.round(a.price / site.czkPerEur / 50) * 50, 'EUR');
+const money = cents => czk() ? fmt(Math.round(cents / 100 * site.czkPerEur / 10) * 10, 'CZK') : fmt(cents / 100, 'EUR');
 const caption = (a, price = true) => `<div class="caption"><b>${esc(a.title)}</b><span>${esc(a.medium)}</span><span>${esc(a.size)}</span>${price && a.price ? `<span>${original(a)}</span>` : ''}</div>`;
 
 const svg = (cls, vb) => `<svg class="${cls}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>`;
@@ -38,7 +43,6 @@ async function grid(technique) {
 
 const SITE = api('/api/site');
 let site;
-const money = c => new Intl.NumberFormat('en', { style: 'currency', currency: site.currency.toUpperCase(), maximumFractionDigits: 0 }).format(c / 100);
 const igUrl = () => site.instagram ? `https://www.instagram.com/${encodeURIComponent(site.instagram)}/` : 'https://www.instagram.com/';
 const instagram = () => `<a class="ig" href="${igUrl()}" target="_blank" rel="noopener"><span class="label">instagram</span><span class="handle">@${esc(site.instagram || 'instagram-handle')}</span></a>`;
 
@@ -79,7 +83,7 @@ async function artwork(id) {
     e.preventDefault();
     const status = buy.querySelector('[role=status]');
     status.textContent = '';
-    const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ artworkId: a.id, printId: buy.printId.value }) });
+    const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ artworkId: a.id, printId: buy.printId.value, currency: czk() ? 'czk' : 'eur' }) });
     const j = await r.json();
     if (r.ok) location.href = j.url; else status.textContent = j.error;
   };
@@ -126,8 +130,16 @@ addEventListener('hashchange', route);
 // A thin line down the left margin that draws as you scroll, like a quiet progress line.
 brush(document.querySelector('.margin-line'), 'M22 -10C10 180 30 380 18 560S12 850 24 1010',
   { min: 0.6, max: 5, peaks: [[0.3, 0.12], [0.75, 0.1]], scroll: () => scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight) });
+function setLang(l) {
+  lang = l;
+  localStorage.setItem('lang', l);
+  document.documentElement.lang = l === 'cz' ? 'cs' : l;
+  document.querySelectorAll('[data-lang]').forEach(a => a.classList.toggle('on', a.dataset.lang === l));
+}
+document.querySelectorAll('[data-lang]').forEach(a => a.onclick = e => { e.preventDefault(); setLang(a.dataset.lang); route(); });
 SITE.then(s => {
   site = s;
+  setLang(lang);
   document.querySelector('[data-ig]').href = igUrl();
   route();
 });
