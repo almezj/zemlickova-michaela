@@ -11,4 +11,10 @@ for (const name of ['artworks', 'series', 'site']) {
   fs.copyFileSync(path.join(__dirname, 'data', `${name}.json`), path.join(dist, 'api', name));
 }
 fs.writeFileSync(path.join(dist, '.nojekyll'), '');
+// The hosted preview sits behind a simple password; the local server does not.
+fs.copyFileSync(path.join(__dirname, 'gate.js'), path.join(dist, 'gate.js'));
+const html = path.join(dist, 'index.html');
+fs.writeFileSync(html, fs.readFileSync(html, 'utf8').replace('</head>', `<style>html.locked body > :not(#gate) { display: none; } #gate { max-width: 320px; margin: 20vh auto; display: grid; gap: 16px; }</style>
+<script src="gate.js"></script>
+</head>`));
 console.log('built dist/');
