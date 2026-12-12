@@ -1,0 +1,32 @@
+[
+  {
+    "id": "musicians",
+    "title": "musicians",
+    "intro": "Violinists, cellists and singers caught mid-phrase: the bow, the bend of the neck, the breath before the note.",
+    "video": ""
+  },
+  {
+    "id": "ladies",
+    "title": "ladies",
+    "intro": "Hats, canes and long gloves. Elegant women drawn in a single line, as if seen for one second on a boulevard.",
+    "video": ""
+  },
+  {
+    "id": "in-bloom",
+    "title": "in bloom",
+    "intro": "Ink figures among loose watercolour roses and poppies, the colour laid in after the line.",
+    "video": ""
+  },
+  {
+    "id": "gold",
+    "title": "gold",
+    "intro": "Black ink with gold leaf laid by hand, so the light moves across the paper as you walk past.",
+    "video": ""
+  },
+  {
+    "id": "night",
+    "title": "night",
+    "intro": "White ink and silver on black paper: the same line, turned to evening.",
+    "video": ""
+  }
+]

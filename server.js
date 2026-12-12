@@ -9,7 +9,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const site = () => JSON.parse(fs.readFileSync(path.join(DATA, 'site.json'), 'utf8'));
-const artworks = () =>JSON.parse(fs.readFileSync(path.join(DATA, 'artworks.json'), 'utf8'));
+const artworks = () => JSON.parse(fs.readFileSync(path.join(DATA, 'artworks.json'), 'utf8'));
+const series = () => JSON.parse(fs.readFileSync(path.join(DATA, 'series.json'), 'utf8'));
 
 function send(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json' });
@@ -29,20 +30,32 @@ async function handle(req, res) {
   const p = url.pathname;
 
   if (req.method === 'GET' && p === '/api/artworks') {
-    const t = url.searchParams.get('technique');
-    return send(res, 200, artworks().filter(a => !t || t === 'all' || a.technique === t));
+    const t = url.searchParams.get('technique'), sr = url.searchParams.get('series');
+    return send(res, 200, artworks().filter(a => (!t || t === 'all' || a.technique === t) && (!sr || a.series === sr)));
   }
   if (req.method === 'GET' && p.startsWith('/api/artworks/')) {
     const a = artworks().find(a => a.id === decodeURIComponent(p.slice(14)));
     return a ? send(res, 200, a) : send(res, 404, { error: 'not found' });
   }
   if (req.method === 'GET' && p === '/api/site') return send(res, 200, site());
+  if (req.method === 'GET' && p === '/api/series') return send(res, 200, series());
+  if (req.method === 'POST' && p === '/api/subscribe') {
+    let e;
+    try { e = JSON.parse(await readBody(req)); } catch { return send(res, 400, { error: 'invalid body' }); }
+    const email = String(e.email || '').trim().slice(0, 200);
+    if (!EMAIL.test(email)) return send(res, 400, { error: 'a valid email is needed' });
+    // ponytail: the list is a local file; move it to a newsletter service when the site goes live.
+    fs.appendFileSync(path.join(DATA, 'subscribers.jsonl'), JSON.stringify({ at: new Date().toISOString(), email }) + '\n');
+    return send(res, 201, { ok: true });
+  }
   if (req.method === 'POST' && p === '/api/checkout') {
     let b;
     try { b = JSON.parse(await readBody(req)); } catch { return send(res, 400, { error: 'invalid body' }); }
     const a = artworks().find(a => a.id === b.artworkId);
     const s = site(), print = s.prints.find(p => p.id === b.printId);
     if (!a || !print) return send(res, 400, { error: 'unknown artwork or print size' });
+    // ponytail: printsSold is kept by hand in artworks.json; count it from a Stripe webhook once payments are live.
+    if ((a.printsSold || 0) >= s.edition) return send(res, 409, { error: 'This edition is sold out.' });
     // Prices come from data/site.json, never from the browser. The Czech site pays in CZK:
     // the euro price at the site.json rate, rounded to 10 Kč (Stripe counts CZK in haléře).
     const czk = b.currency === 'czk';
