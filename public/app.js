@@ -4,7 +4,9 @@ const FILTERS = [['all', 'all'], ['ink-white', 'ink on white'], ['ink-black', 'i
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const api = p => fetch(p).then(r => r.ok ? r.json() : Promise.reject(r));
 
-const caption = a => `<div class="caption"><b>${esc(a.title)}</b><span>${esc(a.medium)}</span><span>${esc(a.size)}</span></div>`;
+// Originals are priced in CZK (data/artworks.json); the euro figure uses the fixed rate in data/site.json, rounded to 50.
+const original = a => a.price ? `${new Intl.NumberFormat('cs', { style: 'currency', currency: 'CZK', maximumFractionDigits: 0 }).format(a.price)} · about ${new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(Math.round(a.price / site.czkPerEur / 50) * 50)}` : '';
+const caption = (a, price = true) => `<div class="caption"><b>${esc(a.title)}</b><span>${esc(a.medium)}</span><span>${esc(a.size)}</span>${price && a.price ? `<span>${original(a)}</span>` : ''}</div>`;
 
 const svg = (cls, vb) => `<svg class="${cls}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>`;
 
@@ -46,11 +48,12 @@ async function artwork(id) {
     <div class="work">
       <img src="${esc(a.image)}" alt="${esc(a.title)}">
       <div>
-        ${caption(a)}
+        ${caption(a, false)}
         ${svg('flourish', '0 0 600 140')}
         <section class="buy">
           <p class="label">the original</p>
-          <p class="note">One original, ${esc(a.medium)}, ${esc(a.size)}. Write to Michaela about price and availability.</p>
+          <p class="price">${original(a)}</p>
+          <p class="note">One original, ${esc(a.medium)}, ${esc(a.size)}. Write to Michaela to reserve it or ask about availability.</p>
           <form id="enquire">
             <label>name <input name="name" required autocomplete="name"></label>
             <label>email <input name="email" type="email" required autocomplete="email"></label>

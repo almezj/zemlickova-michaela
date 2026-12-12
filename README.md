@@ -15,5 +15,6 @@ The look follows the Michaela Zemlickova design system (Manrope, white paper, si
 
 ## Instagram and print sales
 
-- `data/site.json` holds the Instagram handle (without @), the currency and the print sizes with prices in cents.
+- `data/site.json` holds the Instagram handle (without @), the currency, the CZK per EUR rate used for the euro figure next to original prices, and the print sizes with prices in cents.
+- Each work in `data/artworks.json` has `price`: the original's price in CZK.
 - "buy print" starts a Stripe Checkout payment when the server runs with `STRIPE_SECRET_KEY` set (and `SITE_URL` once it is hosted). Without a key, the button says online payment is not switched on yet.

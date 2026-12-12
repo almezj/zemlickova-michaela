@@ -1,8 +1,8 @@
 [
-  { "id": "violinist", "title": "Violinist", "medium": "ink on paper", "size": "50 × 70 cm", "technique": "ink-white", "image": "/img/violinist.jpg" },
-  { "id": "gold-ribbon", "title": "Gold ribbon", "medium": "ink and gold leaf on paper", "size": "50 × 70 cm", "technique": "gold", "image": "/img/gold-ribbon.jpg" },
-  { "id": "evening-in-silver", "title": "Evening in silver", "medium": "white ink and silver on black paper", "size": "50 × 70 cm", "technique": "ink-black", "image": "/img/silver-on-black.jpg" },
-  { "id": "among-poppies", "title": "Among poppies", "medium": "ink and watercolour on paper", "size": "50 × 70 cm", "technique": "watercolour", "image": "/img/poppies.jpg" },
-  { "id": "lady-with-a-cane", "title": "Lady with a cane", "medium": "ink on paper", "size": "50 × 70 cm", "technique": "ink-white", "image": "/img/lady-in-hat.jpg" },
-  { "id": "pink-gown", "title": "Pink gown", "medium": "ink and watercolour on paper", "size": "50 × 70 cm", "technique": "watercolour", "image": "/img/pink-gown.jpg" }
+  { "id": "violinist", "price": 50000, "title": "Violinist", "medium": "ink on paper", "size": "50 × 70 cm", "technique": "ink-white", "image": "/img/violinist.jpg" },
+  { "id": "gold-ribbon", "price": 60000, "title": "Gold ribbon", "medium": "ink and gold leaf on paper", "size": "50 × 70 cm", "technique": "gold", "image": "/img/gold-ribbon.jpg" },
+  { "id": "evening-in-silver", "price": 60000, "title": "Evening in silver", "medium": "white ink and silver on black paper", "size": "50 × 70 cm", "technique": "ink-black", "image": "/img/silver-on-black.jpg" },
+  { "id": "among-poppies", "price": 55000, "title": "Among poppies", "medium": "ink and watercolour on paper", "size": "50 × 70 cm", "technique": "watercolour", "image": "/img/poppies.jpg" },
+  { "id": "lady-with-a-cane", "price": 50000, "title": "Lady with a cane", "medium": "ink on paper", "size": "50 × 70 cm", "technique": "ink-white", "image": "/img/lady-in-hat.jpg" },
+  { "id": "pink-gown", "price": 55000, "title": "Pink gown", "medium": "ink and watercolour on paper", "size": "50 × 70 cm", "technique": "watercolour", "image": "/img/pink-gown.jpg" }
 ]

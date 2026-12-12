@@ -1,6 +1,7 @@
 {
   "instagram": "zemlickova_michaela",
   "currency": "eur",
+  "czkPerEur": 24.35,
   "prints": [
     { "id": "a4", "label": "A4 · 21 × 29.7 cm", "price": 4500 },
     { "id": "a3", "label": "A3 · 29.7 × 42 cm", "price": 6500 },
