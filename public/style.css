@@ -82,3 +82,7 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 4px; }
 button.textlink { all: unset; cursor: pointer; justify-self: start; color: var(--gold-text); font-size: 13px; font-weight: 400; padding-bottom: 3px; background: linear-gradient(var(--gold), var(--gold)) 0 100%/24px 1px no-repeat; }
 button.textlink:focus-visible { outline: 2px solid var(--gold-text); outline-offset: 2px; }
 
+
+/* Scroll line down the left margin; only where there is room beside the content. */
+.margin-line { position: fixed; top: 0; left: 8px; width: 32px; height: 100vh; pointer-events: none; }
+@media (max-width: 1180px) { .margin-line { display: none; } }

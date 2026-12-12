@@ -120,6 +120,9 @@ function route() {
   Promise.resolve(done).catch(() => { view.innerHTML = '<p class="page note">This page could not be found.</p>'; });
 }
 addEventListener('hashchange', route);
+// A thin line down the left margin that draws as you scroll, like a quiet progress line.
+brush(document.querySelector('.margin-line'), 'M22 -10C10 180 30 380 18 560S12 850 24 1010',
+  { min: 0.6, max: 5, peaks: [[0.3, 0.12], [0.75, 0.1]], scroll: () => scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight) });
 SITE.then(s => {
   site = s;
   document.querySelector('[data-ig]').href = igUrl();

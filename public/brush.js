@@ -4,6 +4,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let uid = 0;
 
+// scroll: true ties the reveal to the svg entering view, or a function returning 0..1.
 // peaks: [[position 0..1, spread], ...] where the brush presses; min/max: stroke width in viewBox units.
 function brush(svg, d, { min = 0.8, max = 14, peaks = [[0.5, 0.18]], color = 'var(--ink)', duration = 2400, delay = 0, scroll = false } = {}) {
   const guide = document.createElementNS(NS, 'path');
@@ -40,7 +41,7 @@ function brush(svg, d, { min = 0.8, max = 14, peaks = [[0.5, 0.18]], color = 'va
   const update = () => {
     if (!svg.isConnected) return removeEventListener('scroll', update);
     const r = svg.getBoundingClientRect();
-    set(Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight * 0.5))));
+    set(Math.min(1, Math.max(0, typeof scroll === 'function' ? scroll() : (innerHeight - r.top) / (innerHeight * 0.5))));
   };
   addEventListener('scroll', update, { passive: true });
   update();
