@@ -46,49 +46,32 @@ function brush(svg, d, { min = 0.8, max = 14, peaks = [[0.5, 0.18]], color = 'va
   update();
 }
 
-// Watercolour flowers the way she paints them: loose wet washes that spread into the paper and
-// merge into a bloom, pigment pooling a little darker at the edges. flowers: [[x, y, size], ...]; leaves: [[x, y, length, angle], ...]
-function watercolour(svg, flowers, leaves) {
+// Watercolour roses cut straight out of her painting (img/roses.jpg, 643 × 744), each revealed by a
+// circle that opens from its heart like a wash spreading. Paper is lifted to pure white and multiplied,
+// so only her pigment shows. pieces: [[cx, cy, r] in the painting]; place: [[piece, x, y, scale, flip], ...]
+function watercolour(svg, src, pieces, place) {
   const id = `wc-${++uid}`;
   svg.insertAdjacentHTML('beforeend', `
-    <filter id="${id}" x="-60%" y="-60%" width="220%" height="220%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="${uid}" result="flow"/>
-      <feDisplacementMap in="SourceGraphic" in2="flow" scale="40" xChannelSelector="R" yChannelSelector="G"/>
-      <feGaussianBlur stdDeviation="2.5"/>
-    </filter>`);
-  let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const blobs = [];   // every wash grows from 0 to its radius: [element, rx, ry, start]
-  const wash = (x, y, rx, ry, rot, fill, a, rim, start) => {
-    const g = document.createElementNS(NS, 'g');
-    g.setAttribute('filter', `url(#${id})`);
-    g.style.mixBlendMode = 'multiply';
-    g.innerHTML = `<ellipse transform="translate(${x} ${y}) rotate(${rot})" fill="${fill}" fill-opacity="${a}"/>
-      <ellipse transform="translate(${x} ${y}) rotate(${rot})" fill="none" stroke="${rim}" stroke-opacity=".3" stroke-width="3"/>`;
-    svg.appendChild(g);
-    blobs.push([g, rx, ry, start]);
-  };
-  leaves.forEach(([x, y, L, deg], i) => {
-    const r = deg * Math.PI / 180;
-    wash(x + Math.cos(r) * L / 2, y + Math.sin(r) * L / 2, L / 2, L / 5, deg, '#8FA463', 0.42, '#5E7A3C', 500 + i * 200);
+    <filter id="${id}"><feComponentTransfer>
+      <feFuncR type="linear" slope="1.1"/><feFuncG type="linear" slope="1.1"/><feFuncB type="linear" slope="1.1"/>
+    </feComponentTransfer></filter>
+    <radialGradient id="${id}-edge"><stop offset=".86" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`);
+  const holes = place.map(([k, x, y, sc, flip], i) => {
+    const [cx, cy, r] = pieces[k];
+    svg.insertAdjacentHTML('beforeend', `
+      <mask id="${id}-${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="643" height="744"><circle cx="${cx}" cy="${cy}" r="0" fill="url(#${id}-edge)"/></mask>
+      <g transform="translate(${x} ${y}) scale(${flip ? -sc : sc} ${sc}) translate(${-cx} ${-cy})" style="mix-blend-mode:multiply">
+        <image href="${src}" width="643" height="744" filter="url(#${id})" mask="url(#${id}-${i})"/>
+      </g>`);
+    return [svg.querySelector(`#${id}-${i} circle`), r, i * 220];
   });
-  flowers.forEach(([x, y, s], i) => {
-    const t0 = i * 260;
-    for (let k = 0; k < 5; k++) {             // loose petals around the heart, merging while wet
-      const a = k * 72 + rnd() * 40, d = s * (0.3 + rnd() * 0.15);
-      wash(x + Math.cos(a * Math.PI / 180) * d, y + Math.sin(a * Math.PI / 180) * d * 0.8, s * (0.45 + rnd() * 0.15), s * (0.36 + rnd() * 0.1), a,
-        k % 2 ? '#F2B2A6' : '#EC8E82', 0.38, '#D8574B', t0 + k * 120);
-    }
-    wash(x, y, s * 0.3, s * 0.24, rnd() * 90, '#DF6A5E', 0.5, '#B8392F', t0 + 500);   // pigment pooled in the heart
-  });
-
-  const grow = (b, k) => b[0].querySelectorAll('ellipse').forEach(e => { e.setAttribute('rx', b[1] * k); e.setAttribute('ry', b[2] * k); });
-  if (reduced) return blobs.forEach(b => grow(b, 1));
+  if (reduced) return holes.forEach(([c, r]) => c.setAttribute('r', r));
   const start = performance.now();
   const tick = now => {
     let busy = false;
-    for (const b of blobs) {
-      const x = Math.min(1, Math.max(0, (now - start - b[3]) / 3200));
-      grow(b, 1 - (1 - x) ** 4);   // spreads fast while wet, then creeps to a stop
+    for (const [c, r, delay] of holes) {
+      const x = Math.min(1, Math.max(0, (now - start - delay) / 1600));
+      c.setAttribute('r', r * (1 - (1 - x) ** 3));
       busy ||= x < 1;
     }
     if (busy && svg.isConnected) requestAnimationFrame(tick);
