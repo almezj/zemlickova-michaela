@@ -73,8 +73,6 @@ body { overflow-x: clip; }
 .ig .handle { display: inline-block; margin-top: var(--space-1); font-size: 40px; line-height: 1.1; font-weight: 200; letter-spacing: -.01em; padding-bottom: 6px; background: linear-gradient(var(--gold), var(--gold)) 50% 100%/48px 1px no-repeat; transition: background-size .5s ease-out; }
 .ig:hover .handle, .ig:focus-visible .handle { background-size: 100% 1px; }
 .ig .label { display: block; }
-.work .ig { text-align: left; padding: var(--space-3) 0 0; }
-.work .ig .handle { font-size: 24px; background-position: 0 100%; }
 
 /* Painting page: print and original. */
 .buy { margin-top: var(--space-3); }

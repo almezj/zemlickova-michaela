@@ -14,7 +14,7 @@ async function work() {
     <div class="filters" role="group" aria-label="Technique">${FILTERS.map(([k, l]) =>
       `<button data-t="${k}" aria-pressed="${k === 'all'}">${l}</button>`).join('')}</div>
     <div class="grid"></div>
-    ${instagram('follow her line')}`;
+    ${instagram()}`;
   stage('all');
   await grid('all');
   view.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
@@ -72,7 +72,7 @@ const SITE = api('/api/site');
 let site;
 const money = c => new Intl.NumberFormat('en', { style: 'currency', currency: site.currency.toUpperCase(), maximumFractionDigits: 0 }).format(c / 100);
 const igUrl = () => site.instagram ? `https://www.instagram.com/${encodeURIComponent(site.instagram)}/` : 'https://www.instagram.com/';
-const instagram = lead => `<a class="ig" href="${igUrl()}" target="_blank" rel="noopener"><span class="label">${lead} on instagram</span><span class="handle">@${esc(site.instagram || 'instagram-handle')}</span></a>`;
+const instagram = () => `<a class="ig" href="${igUrl()}" target="_blank" rel="noopener"><span class="label">instagram</span><span class="handle">@${esc(site.instagram || 'instagram-handle')}</span></a>`;
 
 async function artwork(id) {
   const a = await api(`/api/artworks/${encodeURIComponent(id)}`);
@@ -115,7 +115,6 @@ async function artwork(id) {
     const j = await r.json();
     if (r.ok) location.href = j.url; else status.textContent = j.error;
   };
-  view.querySelector('.work > div').insertAdjacentHTML('beforeend', instagram('see her process'));
   const form = view.querySelector('#enquire');
   view.querySelector('#open').onclick = e => { e.preventDefault(); form.hidden = false; form.name.focus(); };
   form.onsubmit = async e => {
