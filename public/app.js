@@ -10,13 +10,15 @@ const czk = () => lang === 'cz';
 const fmt = (n, cur) => new Intl.NumberFormat(czk() ? 'cs' : lang === 'de' ? 'de' : 'en', { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(n);
 const original = a => czk() ? fmt(a.price, 'CZK') : fmt(Math.round(a.price / site.czkPerEur / 50) * 50, 'EUR');
 const money = cents => czk() ? fmt(Math.round(cents / 100 * site.czkPerEur / 10) * 10, 'CZK') : fmt(cents / 100, 'EUR');
-const caption = (a, price = true) => `<div class="caption"><b>${esc(a.title)}</b>${a.medium ? `<span>${esc(a.medium)}</span>` : ''}${a.size ? `<span>${esc(a.size)}</span>` : ''}${price && a.price ? `<span>${a.sold ? 'sold' : original(a)}</span>` : ''}</div>`;
+// Prices appear only on a painting's own page, never in the gallery.
+const caption = a => `<div class="caption"><b>${esc(a.title)}</b>${a.medium ? `<span>${esc(a.medium)}</span>` : ''}${a.size ? `<span>${esc(a.size)}</span>` : ''}</div>`;
 
 const svg = (cls, vb) => `<svg class="${cls}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>`;
 
 // The work is shown in named series; each has its own page with an intro and, when there is one, a process video.
 const seriesTitle = s => lang === 'cz' ? s.title_cs : s.title;
-const tiles = list => `<div class="grid">${list.map(a => `<a class="tile" href="#/work/${encodeURIComponent(a.id)}"><div class="frame"><img src="${esc(a.image)}" alt="${esc(a.title)}" loading="lazy" onload="this.classList.add('in')" onerror="this.parentNode.classList.add('empty')"></div>${caption(a)}</a>`).join('')}</div>`;
+// A series that is mostly landscape (vintage cars) gets wide frames; elsewhere a landscape sits inside the tall frame.
+const tiles = list => `<div class="grid${list.filter(a => a.landscape).length > list.length / 2 ? ' wide' : ''}">${list.map(a => `<a class="tile" href="#/work/${encodeURIComponent(a.id)}"><div class="frame"><img src="${esc(a.image)}" alt="${esc(a.title)}" loading="lazy" onload="this.classList.add('in')" onerror="this.parentNode.classList.add('empty')"></div>${caption(a)}</a>`).join('')}</div>`;
 
 async function work() {
   const [list, groups] = await Promise.all([api('/api/artworks'), api('/api/series')]);
@@ -74,7 +76,7 @@ async function artwork(id) {
     <div class="work">
       <img src="${esc(a.image)}" alt="${esc(a.title)}">
       <div>
-        ${caption(a, false)}
+        ${caption(a)}
         ${svg('flourish', '0 0 600 140')}
         <section class="buy">
           <p class="label">the original</p>
