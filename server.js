@@ -30,8 +30,8 @@ async function handle(req, res) {
   const p = url.pathname;
 
   if (req.method === 'GET' && p === '/api/artworks') {
-    const t = url.searchParams.get('technique'), sr = url.searchParams.get('series');
-    return send(res, 200, artworks().filter(a => (!t || t === 'all' || a.technique === t) && (!sr || a.series === sr)));
+    const sr = url.searchParams.get('series');
+    return send(res, 200, artworks().filter(a => !sr || a.series === sr));
   }
   if (req.method === 'GET' && p.startsWith('/api/artworks/')) {
     const a = artworks().find(a => a.id === decodeURIComponent(p.slice(14)));

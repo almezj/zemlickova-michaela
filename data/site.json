@@ -19,5 +19,366 @@
       "price": 9500
     }
   ],
-  "edition": 30
+  "edition": 30,
+  "about": {
+    "en": [
+      "I live and work in Ceske Budejovice, a capital of Southern Bohemia in the Czech Republic. I studied under the direction of a university professor and sculptor Frantisek Postl.",
+      "In my work I use the classical method of drawing with pen and brush. The predominant elements in my works are black and white, but I also like to experiment with colour combinations, combining pen and watercolour. I am particularly fascinated by figurative work.",
+      "I strive to express ideas and content using the least possible means of expression and artistic abbreviation. I find this process at times challenging but at the same time enjoyable. At the client's request, I am happy to create a commissioned work.",
+      "I have a long-standing collaboration with galleries in the Czech Republic and abroad."
+    ],
+    "cs": [
+      "Žiji a tvořím v Českých Budějovicích. Studovala jsem u akademického sochaře a pedagoga Františka Postla.",
+      "Ve své tvorbě využívám klasický způsob kresby perem a štětcem. Převládajícími prvky v mých dílech jsou černá a bílá, ale ráda experimentuji i s barevnými kombinacemi, kdy propojuji perokresbu s akvarelem. Fascinuje mě především figurální tvorba.",
+      "Usiluji o vyjádření myšlenky a obsahu s použitím co nejméně výrazových prostředků a uměleckou zkratkou. Tento proces je pro mě občas náročný, ale zároveň příjemnou výzvou. Na přání klienta ráda vytvořím dílo na zakázku.",
+      "Dlouhodobě spolupracuji s galeriemi v České republice i v zahraničí."
+    ],
+    "teacher": {
+      "name": "František Postl",
+      "description": "University professor and sculptor",
+      "document_url": "https://www.zemlickova.art/img/pdf/frantisek-postl-en.pdf"
+    },
+    "commissions_accepted": true
+  },
+  "galleries": [
+    {
+      "name_en": "Galerie La Femme, Davos, Switzerland",
+      "name_cs": "Galerie La Femme, Davos, Švýcarsko",
+      "url": "http://www.galerielafemme.ch"
+    },
+    {
+      "name_en": "Hotel Meierhof, Davos Dorf, Promenade 135; Switzerland",
+      "name_cs": "Hotel Meierhof, Davos Dorf, Promenade 135; Schweiz",
+      "url": null
+    },
+    {
+      "name_en": "Casino Davos, Switzerland",
+      "name_cs": "Casino Davos, Švýcarsko",
+      "url": null
+    },
+    {
+      "name_en": "Galerie La Femme",
+      "name_cs": "Galerie La Femme",
+      "url": "http://www.glf.cz/cz/o-galerii/"
+    },
+    {
+      "name_en": "Šitina Liberec",
+      "name_cs": "Šitina Liberec",
+      "url": "http://ramovaniobrazu-liberec.cz/"
+    },
+    {
+      "name_en": "Galerie Anděl, Olomouc",
+      "name_cs": "Galerie Anděl, Olomouc",
+      "url": "http://www.galerie-andel.cz/"
+    },
+    {
+      "name_en": "Národní kavárna, Praha 1",
+      "name_cs": "Národní kavárna, Praha 1",
+      "url": "https://narodnikavarna.cz/"
+    },
+    {
+      "name_en": "Art1, Praha 5 - Smíchov",
+      "name_cs": "Art1, Praha 5 - Smíchov",
+      "url": "https://www.art1.cz/"
+    },
+    {
+      "name_en": "Art Restaurant Mánes",
+      "name_cs": "Art Restaurant Mánes",
+      "url": "http://manesrestaurant.cz/"
+    },
+    {
+      "name_en": "Galerie Svět Třeboň",
+      "name_cs": "Galerie Svět Třeboň",
+      "url": "https://galeriesvet.estranky.cz/"
+    },
+    {
+      "name_en": "Galerie Hyna",
+      "name_cs": "Galerie Hyna",
+      "url": "http://www.galeriehyna.de/"
+    },
+    {
+      "name_en": "Galerie Kersten",
+      "name_cs": "Galerie Kersten",
+      "url": "https://galerie-kersten.de/"
+    },
+    {
+      "name_en": "Elisabeth Hirnickel Galerie",
+      "name_cs": "Elisabeth Hirnickel Galerie",
+      "url": "https://bad-kissingen.stadtbranchenbuch.com/803301.html"
+    },
+    {
+      "name_en": "Bilder.Rahmen.Galerie",
+      "name_cs": "Bilder.Rahmen.Galerie",
+      "url": "https://www.rahmengalerie.de/"
+    }
+  ],
+  "exhibitions": [
+    {
+      "year": "2022/2023",
+      "title_en": "Exhibition at the Permanent Representation of the Czech Republic in Brussels",
+      "title_cs": "Autorská výstava na půdě stálého zastoupení ČR v Bruselu"
+    },
+    {
+      "year": "2022",
+      "title_en": "Brussel - opening of the exhibition at the Permanent Representation of the Czech Republic",
+      "title_cs": "Brusel - zahájení autorské výstavy na Stálém zastoupení České republiky při EU"
+    },
+    {
+      "year": "2023 ( 20.4. )",
+      "title_en": "The ceremonial presentation of a portrait painting to President Petr Pavel with the participation of EU ambassadors",
+      "title_cs": "Slavnostní předání obrazu s portrétem prezidentovi Petrovi Pavlovi za účasti velvyslanců při EU"
+    },
+    {
+      "year": "2019",
+      "title_en": "Opening exhibition during the largest Czech cultural event in the USA and Canada, film festival Czech That Film",
+      "title_cs": "Zahájení výstavy v rámci největší české kulturní události ve Spojených státech a Kanadě Czech That Film",
+      "link": "http://www.czechthatfilm.com/"
+    },
+    {
+      "year": "2018",
+      "title_en": "Opening ceremony of the introduction of the painting “Honor T.G.M.”, New York, USA",
+      "title_cs": "Slavnostní představení obrazu „Pocta T.G.M“, New York"
+    },
+    {
+      "year": "2018/2019",
+      "title_en": "Exhibition “Black & White“—100th anniversary of black and white drawings, Bad Kissingen",
+      "title_cs": "Výstava „Black & White“ — 100 let černobílé kresby Bad Kissingen"
+    },
+    {
+      "year": "2018",
+      "title_en": "International Watercolor Society—the first ever world exhibit in the Czech Republic",
+      "title_cs": "International Watercolor Society — historicky první světová výstava v Čechách"
+    },
+    {
+      "year": "2018",
+      "title_en": "Author’s exhibition, Galerie 1, Prague 1",
+      "title_cs": "Autorská výstava, Galerie 1, Praha 1"
+    },
+    {
+      "year": "2018",
+      "title_en": "Author’s exhibit at the museum of modern art—Kim Chong Yung, Seoul, South Korea",
+      "title_cs": "Autorská výstava v muzeu moderního umění Kim Chong Yung, Soul"
+    },
+    {
+      "year": "2017",
+      "title_en": "Opening ceremony of a year long exhibition and art for sale at the Municipal House, Prague",
+      "title_cs": "Zahájení celoroční prodejní výstavy v Obecním domě v Praze"
+    },
+    {
+      "year": "2017",
+      "title_en": "Beroun Golf Resort",
+      "title_cs": "Beroun Golf Resort"
+    },
+    {
+      "year": "2017",
+      "title_en": "Landhaus St.Pölten, Austria",
+      "title_cs": "Landhaus St.Pölten, Austria"
+    },
+    {
+      "year": "2016",
+      "title_en": "Illustration for a publication of the Prague National Symphony Orchestra and Prague Proms 2017/2018—portraits of the world’s music legends",
+      "title_cs": "Ilustrace pro publikaci ČNSO a Prague Proms 2017/2018 — portréty světových hudebních legend"
+    },
+    {
+      "year": "2016",
+      "title_en": "Vernissage and exhibition Galerie La Femme",
+      "title_cs": "Vernisáž a výstava Galerie La Femme"
+    },
+    {
+      "year": "2016",
+      "title_en": "Vernissage and permanent exhibition, Gallery Art Manes, Prague",
+      "title_cs": "Vernisáž a stálá prodejní výstava, Art Mánes Praha"
+    },
+    {
+      "year": "2015",
+      "title_en": "Exhibition DIC Diamond Prague",
+      "title_cs": "Výstava DIC Diamond Praha"
+    },
+    {
+      "year": "2015",
+      "title_en": "Exhibition clinic ISCARE",
+      "title_cs": "Výstava klinika ISCARE"
+    },
+    {
+      "year": "2015",
+      "title_en": "Exhibition—Motor Show Femat",
+      "title_cs": "Výstava — autosalon Femat"
+    },
+    {
+      "year": "2015",
+      "title_en": "Exhibition DIC Diamond, Bratislava",
+      "title_cs": "Výstava DIC Diamond, Bratislava"
+    },
+    {
+      "year": "2014",
+      "title_en": "Cinema Kampa Prague, documentary movie by Marie Tresnakova from an Italy Symposium Vernissage and permanent exhibition",
+      "title_cs": "Kino Kampa Praha, dokumentární film Marie Třešňákové ze sympozia na Sicílii"
+    },
+    {
+      "year": "2014",
+      "title_en": "Exhibition at the Gallery La Femme from the symposium of Sicily—introduced by actor Jaroslav Dusek",
+      "title_cs": "Výstava v Galerii La Femme ze symposia Sicílie — uvedl Jaroslav Dušek"
+    },
+    {
+      "year": "2014",
+      "title_en": "Exhibition DIC Diamond, Siroka 15, Prague 1—introduced by movie director Zdenek Troska",
+      "title_cs": "Výstava DIC Diamond, Široká 15, Praha 1 — uvedl režisér Zdeněk Troška"
+    },
+    {
+      "year": "2014",
+      "title_en": "Exhibition MG Art Galeria, Slovakia",
+      "title_cs": "Výstava MG Art Galeria, Slovensko"
+    },
+    {
+      "year": "2014",
+      "title_en": "International Symposium, Austria, 100th anniversary of the birth of Bertha Von Suttner/Kinsky",
+      "title_cs": "Mezinárodní symposium Rakousko, 100. výročí narození Berthy von Suttner/Kinsky"
+    },
+    {
+      "year": "2014",
+      "title_en": "Symposium Gallery La Femme, Sicily",
+      "title_cs": "Sympozium galerie La Femme, Sicílie"
+    },
+    {
+      "year": "2014",
+      "title_en": "Exhibition at the Czech House, Brussels",
+      "title_cs": "Výstava Český dům Brusel"
+    },
+    {
+      "year": "2014",
+      "title_en": "Illustration for the Literary Forum of the Community Writers",
+      "title_cs": "Ilustrace pro Literární fórum Obce spisovatelů"
+    },
+    {
+      "year": "2014",
+      "title_en": "Vernissage and exhibition, Palace Ehrlich, the City of Plzen",
+      "title_cs": "Vernisáž a výstava, Palác Ehrlich Plzeň"
+    },
+    {
+      "year": "2014",
+      "title_en": "Anniversary exhibition in commemoration of the writer Bohumil Hrabal’s 100th birthday, the Oldtown Hall, Prague",
+      "title_cs": "Výstava ke 100. výročí narození Bohumila Hrabala, Staroměstská radnice"
+    },
+    {
+      "year": "2013",
+      "title_en": "Commemorative Paper for the capital City of Prague and the Municipal House",
+      "title_cs": "Pamětní list pro hlavní město Praha a Obecní dům"
+    },
+    {
+      "year": "2013",
+      "title_en": "Vernissage and exhibition, U Cerninu, Prague 9",
+      "title_cs": "Vernisáž a výstava U Černínů, Praha 9"
+    },
+    {
+      "year": "2013",
+      "title_en": "Vernissage, City of Brno, House of Sokol",
+      "title_cs": "Vernisáž Brno, Sokolský dům"
+    },
+    {
+      "year": "2013",
+      "title_en": "Black and White Vernissage for singer Lucie Bila’s tour, “Black and White”, the Municipal House, Prague, godfather movie director Zdenek Troska",
+      "title_cs": "Černobílá vernisáž u příležitosti Černobílého turné Lucie Bílé, Obecní dům Praha, kmotr Zdeněk Troška"
+    },
+    {
+      "year": "2013",
+      "title_en": "International Painting Symposium, City of Hodonin",
+      "title_cs": "Mezinárodní malířské symposium — Hodonín"
+    },
+    {
+      "year": "2012",
+      "title_en": "Erasmus—University of South Bohemia",
+      "title_cs": "Erasmus — JČU"
+    },
+    {
+      "year": "2011",
+      "title_en": "Hook Golf",
+      "title_cs": "Hook Golf"
+    },
+    {
+      "year": "2010",
+      "title_en": "Launching ceremony of author’s calendar, Villa Richter, Prague, godfather Dr.Roman Smucler",
+      "title_cs": "Křest autorského kalendáře — Villa Richter Praha, kmotr MUDr. Roman Šmucler"
+    },
+    {
+      "year": "2008",
+      "title_en": "Karljsten",
+      "title_cs": "Karljšten"
+    },
+    {
+      "year": "2008",
+      "title_en": "Gallery “U Zlateho Kohouta”, Prague 1, movie director Zdenek Troska",
+      "title_cs": "Galerie u Zlatého kohouta, Praha 1, Zdeněk Troška"
+    },
+    {
+      "year": "2007",
+      "title_en": "Munich",
+      "title_cs": "Mnichov"
+    },
+    {
+      "year": "2007",
+      "title_en": "Project collaboration with architects on TV Prima",
+      "title_cs": "Spolupráce s architekty na projektech TV Prima"
+    },
+    {
+      "year": "2006",
+      "title_en": "Zell am See 2006",
+      "title_cs": "Zell am See 2006"
+    },
+    {
+      "year": "1993",
+      "title_en": "Aigen i. M.",
+      "title_cs": "Aigen i. M."
+    }
+  ],
+  "press": [
+    {
+      "title": "iBestOf.cz (Profesní magazín)",
+      "url": "http://www.ibestof.cz/umeni-a-kultura/michaela-zemlickova---malirka.html"
+    },
+    {
+      "title": "Galerie La Femme – Sicily art symposium",
+      "url": "http://www.glf.cz/cz/aktuality/vytvarne-sympozium-na-sicilii/"
+    },
+    {
+      "title": "Novinky.cz – Masaryk painting (Municipal House Prague / Czech House New York)",
+      "url": "https://www.novinky.cz/vase-zpravy/clanek/o-obraz-masaryka-michaely-zemlickove-ma-zajem-obecni-dum-v-praze-i-cesky-dum-v-new-yorku-40268153"
+    },
+    {
+      "title": "5plus2 (České Budějovice edition, 13 Feb 2015, page 2)",
+      "url": "http://www.5plus2.cz/?e=CA-BUDEJOVICE&d=13.02.2015#strana=2"
+    },
+    {
+      "title": "Regionální noviny",
+      "url": "http://www.regionalninoviny.cz/detail.php?kraj=&okres=&zid=1380477861&tid=1369896621"
+    },
+    {
+      "title": "ČTK Protext press release",
+      "url": "http://www.protext.cz/zprava.php?id=22275"
+    },
+    {
+      "title": "ForGolf – interviews",
+      "url": "https://www.zemlickova.art/img/pdf/michaela-zemlickova-forgolf-rozhovory.pdf"
+    },
+    {
+      "title": "ForGolf Women – Téma",
+      "url": "https://www.zemlickova.art/img/pdf/tema.pdf"
+    },
+    {
+      "title": "InFrame",
+      "url": "https://www.zemlickova.art/img/pdf/inframe.pdf"
+    },
+    {
+      "title": "Mistři renesance",
+      "url": "https://www.zemlickova.art/img/pdf/mistri-renesance.pdf"
+    },
+    {
+      "title": "Umění a golf",
+      "url": "https://www.zemlickova.art/img/pdf/umeni-a-golf.pdf"
+    },
+    {
+      "title": "ČT24 (Czech Television) – Schön Sicílie, Sicilian inspiration",
+      "url": "https://ct24.ceskatelevize.cz/kultura/1026530-schon-sicilie-sicilska-inspirace"
+    }
+  ],
+  "facebook": "https://www.facebook.com/ZemlickovaMichaela/"
 }

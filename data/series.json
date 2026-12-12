@@ -1,32 +1,86 @@
 [
   {
-    "id": "musicians",
-    "title": "musicians",
-    "intro": "Violinists, cellists and singers caught mid-phrase: the bow, the bend of the neck, the breath before the note.",
+    "id": "black-ink-on-white",
+    "title": "ink on white",
+    "title_cs": "Černá tuš na bílém",
     "video": ""
   },
   {
-    "id": "ladies",
-    "title": "ladies",
-    "intro": "Hats, canes and long gloves. Elegant women drawn in a single line, as if seen for one second on a boulevard.",
+    "id": "white-ink-on-black",
+    "title": "ink on black",
+    "title_cs": "Bílá tuš na černém",
     "video": ""
   },
   {
-    "id": "in-bloom",
-    "title": "in bloom",
-    "intro": "Ink figures among loose watercolour roses and poppies, the colour laid in after the line.",
+    "id": "watercolor-on-white",
+    "title": "watercolour",
+    "title_cs": "Perokresba, akvarel",
     "video": ""
   },
   {
-    "id": "gold",
+    "id": "watercolor-on-black",
+    "title": "watercolour on black",
+    "title_cs": "Perokresba, akvarel",
+    "video": ""
+  },
+  {
+    "id": "nudes",
+    "title": "nudes",
+    "title_cs": "Akty",
+    "video": ""
+  },
+  {
+    "id": "vintage-cars",
+    "title": "vintage cars",
+    "title_cs": "Historická auta",
+    "video": ""
+  },
+  {
+    "id": "gold-ink",
     "title": "gold",
-    "intro": "Black ink with gold leaf laid by hand, so the light moves across the paper as you walk past.",
+    "title_cs": "Díla se zlatým perem",
     "video": ""
   },
   {
-    "id": "night",
-    "title": "night",
-    "intro": "White ink and silver on black paper: the same line, turned to evening.",
+    "id": "love-act-collection",
+    "title": "the love act",
+    "title_cs": "Kolekce obrazů milostného aktu",
+    "video": ""
+  },
+  {
+    "id": "pearlescent",
+    "title": "pearlescent",
+    "title_cs": "Perokresby s perletí",
+    "video": ""
+  },
+  {
+    "id": "portraits",
+    "title": "portraits",
+    "title_cs": "Portréty",
+    "video": ""
+  },
+  {
+    "id": "czech-national-symphony-orchestra",
+    "title": "Czech National Symphony Orchestra",
+    "title_cs": "Český národní symfonický orchestr",
+    "video": ""
+  },
+  {
+    "id": "zodiac-signs",
+    "title": "zodiac signs",
+    "title_cs": "Znamení zvěrokruhu",
+    "video": ""
+  },
+  {
+    "id": "sport",
+    "title": "sport",
+    "title_cs": "Sport",
+    "video": ""
+  },
+  {
+    "id": "winter",
+    "title": "winter",
+    "title_cs": "Zima",
     "video": ""
   }
 ]
