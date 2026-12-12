@@ -115,3 +115,7 @@ dl.years dd { margin: 0; }
 .first-look { max-width: 520px; margin: var(--space-4) auto 0; text-align: center; }
 .first-look .row { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
 fieldset[disabled] { opacity: .4; }
+
+dialog#enquiry { border: 0; padding: var(--space-3); width: min(480px, calc(100vw - 40px)); background: var(--paper); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.12); }
+dialog#enquiry::backdrop { background: rgba(255,255,255,.75); }
+dialog#enquiry .actions { display: flex; align-items: center; gap: var(--space-2); }

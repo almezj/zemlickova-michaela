@@ -82,14 +82,18 @@ async function artwork(id) {
           <p class="label">the original</p>
           ${a.sold ? `<p class="price">sold</p>
           <p class="note">This original has found a home. Michaela can paint a similar piece for you.</p>` : `<p class="price">${original(a)}</p>
-          <p class="note">One original, ${esc(a.medium)}, ${esc(a.size)}. Write to Michaela to reserve it or ask about availability.</p>`}
-          <form id="enquire">
-            <label>name <input name="name" required autocomplete="name"></label>
-            <label>email <input name="email" type="email" required autocomplete="email"></label>
-            <label>message <textarea name="message" rows="4" required>${a.sold ? `I would love a piece similar to “${esc(a.title)}”.` : `I would like to know more about the original “${esc(a.title)}”.`}</textarea></label>
-            <button class="outline">${a.sold ? 'enquire about a similar piece' : 'enquire about the original'}</button>
-            <p class="note" id="status" role="status"></p>
-          </form>
+          <p class="note">One original${[a.medium, a.size].filter(Boolean).map(x => `, ${esc(x)}`).join('')}. Write to Michaela to reserve it or ask about availability.</p>`}
+          <button class="outline" id="open-enquiry">${a.sold ? 'enquire about a similar piece' : 'enquire about the original'}</button>
+          <dialog id="enquiry" aria-labelledby="enquiry-title">
+            <form id="enquire">
+              <p class="label" id="enquiry-title">${a.sold ? 'a similar piece' : 'the original'} · ${esc(a.title)}</p>
+              <label>name <input name="name" required autocomplete="name"></label>
+              <label>email <input name="email" type="email" required autocomplete="email"></label>
+              <label>message <textarea name="message" rows="4" required>${a.sold ? `I would love a piece similar to “${esc(a.title)}”.` : `I would like to know more about the original “${esc(a.title)}”.`}</textarea></label>
+              <div class="actions"><button class="outline">send</button><button type="button" class="textlink" id="close-enquiry">close</button></div>
+              <p class="note" id="status" role="status"></p>
+            </form>
+          </dialog>
         </section>
         <section class="buy print">
           <p class="label">or a signed print</p>
@@ -113,6 +117,11 @@ async function artwork(id) {
     const j = await r.json();
     if (r.ok) location.href = j.url; else status.textContent = j.error;
   };
+  // The enquiry form lives in a quiet dialog, so the painting page shows only the work, its price and one button.
+  const dialog = view.querySelector('#enquiry');
+  view.querySelector('#open-enquiry').onclick = () => dialog.showModal();
+  view.querySelector('#close-enquiry').onclick = () => dialog.close();
+  dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
   const form = view.querySelector('#enquire');
   form.onsubmit = async e => {
     e.preventDefault();
