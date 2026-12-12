@@ -81,3 +81,6 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 4px; }
 .size { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; font-size: 13px; color: var(--ink); padding: 8px 0; border-bottom: 1px solid var(--hairline); cursor: pointer; }
 .size input { accent-color: var(--ink); margin: 0; }
 .buy form { margin-top: var(--space-2); }
+.buy.print { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--hairline); }
+button.textlink { all: unset; cursor: pointer; justify-self: start; color: var(--gold-text); font-size: 13px; font-weight: 400; padding-bottom: 3px; background: linear-gradient(var(--gold), var(--gold)) 0 100%/24px 1px no-repeat; }
+button.textlink:focus-visible { outline: 2px solid var(--gold-text); outline-offset: 2px; }

@@ -83,26 +83,25 @@ async function artwork(id) {
         ${caption(a)}
         ${svg('flourish', '0 0 600 140')}
         <section class="buy">
-          <p class="label">fine art print</p>
+          <p class="label">the original</p>
+          <p class="note">One original, ${esc(a.medium)}, ${esc(a.size)}. Write to Michaela about price and availability.</p>
+          <form id="enquire">
+            <label>name <input name="name" required autocomplete="name"></label>
+            <label>email <input name="email" type="email" required autocomplete="email"></label>
+            <label>message <textarea name="message" rows="4" required>I would like to know more about the original “${esc(a.title)}”.</textarea></label>
+            <button class="outline">enquire about the original</button>
+            <p class="note" id="status" role="status"></p>
+          </form>
+        </section>
+        <section class="buy print">
+          <p class="label">or a fine art print</p>
           <form id="print">
             <fieldset>${site.prints.map((p, i) => `<label class="size"><input type="radio" name="printId" value="${esc(p.id)}" ${i ? '' : 'checked'}>
               <span>${esc(p.label)}</span><span>${money(p.price)}</span></label>`).join('')}</fieldset>
-            <button class="outline">buy print</button>
+            <button class="textlink">buy print</button>
             <p class="note" role="status"></p>
           </form>
         </section>
-        <section class="buy">
-          <p class="label">the original</p>
-          <p class="note">One original, ${esc(a.medium)}, ${esc(a.size)}.</p>
-          <p><a class="link" href="#enquire" id="open">enquire about the original</a></p>
-        </section>
-        <form id="enquire" hidden>
-          <label>name <input name="name" required autocomplete="name"></label>
-          <label>email <input name="email" type="email" required autocomplete="email"></label>
-          <label>message <textarea name="message" rows="4" required>I would like to know more about “${esc(a.title)}”.</textarea></label>
-          <button class="outline">send</button>
-          <p class="note" id="status" role="status"></p>
-        </form>
       </div>
     </div>`;
   brush(view.querySelector('.flourish'), 'M-10 110C120 130 200 30 320 50S500 120 610 20', { max: 9, peaks: [[0.35, 0.12]], duration: 1800 });
@@ -116,7 +115,6 @@ async function artwork(id) {
     if (r.ok) location.href = j.url; else status.textContent = j.error;
   };
   const form = view.querySelector('#enquire');
-  view.querySelector('#open').onclick = e => { e.preventDefault(); form.hidden = false; form.name.focus(); };
   form.onsubmit = async e => {
     e.preventDefault();
     const body = Object.fromEntries(new FormData(form));
