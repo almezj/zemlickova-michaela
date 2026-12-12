@@ -6,17 +6,17 @@
     {
       "id": "a4",
       "label": "A4 · 21 × 29.7 cm",
-      "price": 4500
+      "price": 15000
     },
     {
       "id": "a3",
       "label": "A3 · 29.7 × 42 cm",
-      "price": 6500
+      "price": 24000
     },
     {
       "id": "a2",
       "label": "A2 · 42 × 59.4 cm",
-      "price": 9500
+      "price": 38000
     }
   ],
   "edition": 30,

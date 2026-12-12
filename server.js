@@ -57,9 +57,9 @@ async function handle(req, res) {
     // ponytail: printsSold is kept by hand in artworks.json; count it from a Stripe webhook once payments are live.
     if ((a.printsSold || 0) >= s.edition) return send(res, 409, { error: 'This edition is sold out.' });
     // Prices come from data/site.json, never from the browser. The Czech site pays in CZK:
-    // the euro price at the site.json rate, rounded to 10 Kč (Stripe counts CZK in haléře).
+    // the euro price at the site.json rate, rounded to 50 Kč (Stripe counts CZK in haléře).
     const czk = b.currency === 'czk';
-    const amount = czk ? Math.round(print.price / 100 * s.czkPerEur / 10) * 1000 : print.price;
+    const amount = czk ? Math.round(print.price / 100 * s.czkPerEur / 50) * 5000 : print.price;
     if (!process.env.STRIPE_SECRET_KEY) return send(res, 503, { error: 'Online payment is not switched on yet. Please use the enquiry form.' });
     const origin = process.env.SITE_URL || `http://${req.headers.host}`;
     const form = new URLSearchParams({

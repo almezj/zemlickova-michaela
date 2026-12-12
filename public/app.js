@@ -9,7 +9,7 @@ let lang = localStorage.getItem('lang') || (navigator.language.startsWith('cs') 
 const czk = () => lang === 'cz';
 const fmt = (n, cur) => new Intl.NumberFormat(czk() ? 'cs' : lang === 'de' ? 'de' : 'en', { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(n);
 const original = a => czk() ? fmt(a.price, 'CZK') : fmt(Math.round(a.price / site.czkPerEur / 50) * 50, 'EUR');
-const money = cents => czk() ? fmt(Math.round(cents / 100 * site.czkPerEur / 10) * 10, 'CZK') : fmt(cents / 100, 'EUR');
+const money = cents => czk() ? fmt(Math.round(cents / 100 * site.czkPerEur / 50) * 50, 'CZK') : fmt(cents / 100, 'EUR');
 // Prices appear only on a painting's own page, never in the gallery.
 const caption = a => `<div class="caption"><b>${esc(a.title)}</b>${a.medium ? `<span>${esc(a.medium)}</span>` : ''}${a.size ? `<span>${esc(a.size)}</span>` : ''}</div>`;
 
