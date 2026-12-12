@@ -64,10 +64,6 @@ h1 { font-size: 40px; line-height: 1.1; font-weight: 200; letter-spacing: -.01em
 @media (prefers-reduced-motion: reduce) { .frame img { opacity: 1; transition: none; } }
 body { overflow-x: clip; }
 
-/* Black paper: for white-ink works only the band behind the line becomes a sheet of black
-   paper laid on the white page; the rest of the site stays light. */
 :root { --silver: #9A9A9E; }
-.sweep { transition: background-color 1.2s ease; }
-.sweep.sheet { width: 100%; margin-left: 0; margin-bottom: var(--space-2); overflow: hidden; background: #0F0F10; --ink: #F2EFEA; --silver: #C8C8CC; --leaf: #E0BE4E; }
 /* Gold lines: a flat yellow gold, closer to real gold leaf than the amber UI token. */
 :root { --leaf: #D4AF37; }

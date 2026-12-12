@@ -31,24 +31,28 @@ const GOLD = new URLSearchParams(location.search).get('gold') || 'a';
 function stage(t) {
   const top = view.querySelector('.sweep');
   top.innerHTML = '';
-  top.classList.toggle('sheet', t === 'ink-black' || (t === 'gold' && GOLD === 'c'));
   const ink = { max: 24, peaks: [[0.2, 0.1], [0.66, 0.12]] };
+  // Black paper as a broad brushstroke of black ink, not a box: the light line is drawn inside it.
+  const sheet = () => brush(top, MAIN, { min: 4, max: 120, peaks: [[0.3, 0.22], [0.72, 0.22]], color: '#151515', duration: 1800 });
+  const onSheet = { ...ink, max: 14, delay: 1300 };
   if (t === 'watercolour') {
     watercolour(top,
       [[190, 215, 105], [560, 235, 120], [1010, 245, 115], [1420, 190, 105]],
       [[260, 270, 120, 15], [470, 200, 110, -35], [690, 265, 125, 10], [880, 200, 110, -45], [1130, 270, 120, 20], [1300, 160, 110, -30], [1520, 255, 110, 25]]);
     brush(top, MAIN, { ...ink, max: 14, delay: 2600 });
   } else if (t === 'gold') {
-    // Variants while choosing: ?gold=a (second stroke in gold), b (the one line in gold), c (gold line on black paper).
+    // Variants while choosing: ?gold=a (second stroke in gold), b (the one line in gold), c (gold line inside a broad black stroke).
     const v = GOLD;
-    if (v !== 'a') brush(top, MAIN, { ...ink, color: 'var(--leaf)' });
+    if (v === 'c') { sheet(); brush(top, MAIN, { ...onSheet, color: '#E0BE4E' }); }
+    else if (v === 'b') brush(top, MAIN, { ...ink, color: 'var(--leaf)' });
     else {
       brush(top, MAIN, ink);
       brush(top, SECOND, { min: 0.6, max: 12, peaks: [[0.4, 0.12]], color: 'var(--leaf)', delay: 600, duration: 2600 });
     }
   } else if (t === 'ink-black') {
-    brush(top, MAIN, ink);
-    brush(top, ECHO, { min: 0.6, max: 2.2, color: 'var(--silver)', delay: 700, duration: 2600 });
+    sheet();
+    brush(top, MAIN, { ...onSheet, color: '#F2EFEA' });
+    brush(top, ECHO, { min: 0.6, max: 2.2, color: 'var(--silver)', delay: 1600, duration: 2600 });
   } else {
     brush(top, MAIN, ink);
     if (t === 'all') brush(top, ECHO, { min: 0.6, max: 2.2, color: 'var(--gold)', delay: 700, duration: 2600 });
