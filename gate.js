@@ -1,7 +1,7 @@
 // Preview password for the GitHub Pages copy. ponytail: client-side only, it hides the site from
 // casual visitors but the public repo stays readable; use Cloudflare Access or similar for real protection.
 (() => {
-  const HASH = '8eb190b03b8d2b65f06edfa54f167ce36c2f5054e5e5cc494d42a693bfaa86d4';
+  const HASH = '66d5ba14ce6b8e3809dd856e98b30f1da0a76c6fa734d8a829c6651e7f87c774';
   if (localStorage.gate === HASH) return;
   document.documentElement.classList.add('locked');
   addEventListener('DOMContentLoaded', () => {
