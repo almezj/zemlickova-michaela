@@ -32,6 +32,7 @@ const GOLD = new URLSearchParams(location.search).get('gold') || 'a';
 function stage(t) {
   const top = view.querySelector('.sweep');
   top.innerHTML = '';
+  document.body.classList.toggle('night', t === 'ink-black');
   const ink = { max: 24, peaks: [[0.2, 0.1], [0.66, 0.12]] };
   // Black paper as a broad brushstroke of black ink, not a box: the light line is drawn inside it.
   const sheet = () => brush(top, MAIN, { min: 4, max: 120, peaks: [[0.3, 0.22], [0.72, 0.22]], color: '#151515', duration: 1800 });
@@ -51,9 +52,8 @@ function stage(t) {
       brush(top, SECOND, { min: 0.6, max: 12, peaks: [[0.4, 0.12]], color: 'var(--leaf)', delay: 600, duration: 2600 });
     }
   } else if (t === 'ink-black') {
-    sheet();
-    brush(top, MAIN, { ...onSheet, color: '#F2EFEA' });
-    brush(top, ECHO, { min: 0.6, max: 2.2, color: 'var(--silver)', delay: 1600, duration: 2600 });
+    brush(top, MAIN, { ...ink, delay: 600 });
+    brush(top, ECHO, { min: 0.6, max: 2.2, color: 'var(--silver)', delay: 1300, duration: 2600 });
   } else {
     brush(top, MAIN, ink);
     if (t === 'all') brush(top, ECHO, { min: 0.6, max: 2.2, color: 'var(--gold)', delay: 700, duration: 2600 });
@@ -148,6 +148,7 @@ function page(name) {
 function route() {
   const [, section = '', id] = location.hash.split('/');
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === (section || 'work')));
+  document.body.classList.remove('night');
   window.scrollTo(0, 0);
   view.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' });
   const done = section === 'work' && id ? artwork(decodeURIComponent(id)) : PAGES[section] ? page(section) : work();
