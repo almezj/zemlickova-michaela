@@ -64,9 +64,6 @@ h1 { font-size: 40px; line-height: 1.1; font-weight: 200; letter-spacing: -.01em
 @media (prefers-reduced-motion: reduce) { .frame img { opacity: 1; transition: none; } }
 body { overflow-x: clip; }
 
-:root { --silver: #9A9A9E; }
-/* Gold lines: a flat yellow gold, closer to real gold leaf than the amber UI token. */
-:root { --leaf: #D4AF37; }
 
 /* Instagram: a large, quiet invitation under the grid and beside each painting. */
 .ig { display: block; text-align: center; text-decoration: none; padding: var(--space-4) 0 var(--space-5); }
@@ -85,9 +82,3 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 4px; }
 button.textlink { all: unset; cursor: pointer; justify-self: start; color: var(--gold-text); font-size: 13px; font-weight: 400; padding-bottom: 3px; background: linear-gradient(var(--gold), var(--gold)) 0 100%/24px 1px no-repeat; }
 button.textlink:focus-visible { outline: 2px solid var(--gold-text); outline-offset: 2px; }
 
-/* Black paper, gentle on the eyes: full black and soft off-white ink,
-   fading in slowly so the page dims like evening light rather than flipping. */
-html, body { transition: background-color 1.8s ease, color 1.8s ease; }
-body.night { --paper: #000000; --paper-raised: #141414; --ink: #E6E0D6; --ink-muted: #A39C92; --hairline: #2E2C29; --gold: #C9A66B; --gold-text: #D1B27A; --silver: #9E9A94; background: var(--paper); color: var(--ink); }
-html:has(body.night) { background: #000000; }
-@media (prefers-reduced-motion: reduce) { html, body { transition: none; } }

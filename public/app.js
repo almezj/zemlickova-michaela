@@ -15,49 +15,16 @@ async function work() {
       `<button data-t="${k}" aria-pressed="${k === 'all'}">${l}</button>`).join('')}</div>
     <div class="grid"></div>
     ${instagram()}`;
-  stage('all');
+  brush(view.querySelector('.sweep'), MAIN, { max: 24, peaks: [[0.2, 0.1], [0.66, 0.12]] });
   await grid('all');
   view.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
     view.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b));
-    stage(b.dataset.t);
     grid(b.dataset.t);
   });
 }
 
-// The opening sweep follows the technique being looked at.
+// The opening sweep: her single black line.
 const MAIN = 'M-40 250C200 300 360 90 600 120S920 340 1120 230S1440 30 1660 70';
-const ECHO = 'M-40 285C240 330 420 150 640 170S960 360 1160 270S1470 90 1660 110';
-const SECOND = 'M-40 140C280 90 520 270 800 235S1280 80 1660 190';
-const GOLD = new URLSearchParams(location.search).get('gold') || 'a';
-function stage(t) {
-  const top = view.querySelector('.sweep');
-  top.innerHTML = '';
-  document.body.classList.toggle('night', t === 'ink-black');
-  const ink = { max: 24, peaks: [[0.2, 0.1], [0.66, 0.12]] };
-  // Black paper as a broad brushstroke of black ink, not a box: the light line is drawn inside it.
-  const sheet = () => brush(top, MAIN, { min: 4, max: 120, peaks: [[0.3, 0.22], [0.72, 0.22]], color: '#151515', duration: 1800 });
-  const onSheet = { ...ink, max: 14, delay: 1300 };
-  if (t === 'watercolour') {
-    // Line first, then one wash laid in behind part of it, like her process.
-    wash(top, { cx: 720, cy: 190, rx: 240, ry: 64, rot: -8, light: '#FCEAE6', color: '#F4C6BE', rim: '#D7796D', delay: 2000 });
-    brush(top, MAIN, ink);
-  } else if (t === 'gold') {
-    // Variants while choosing: ?gold=a (second stroke in gold), b (the one line in gold), c (gold line inside a broad black stroke).
-    const v = GOLD;
-    if (v === 'c') { sheet(); brush(top, MAIN, { ...onSheet, color: '#E0BE4E' }); }
-    else if (v === 'b') brush(top, MAIN, { ...ink, color: 'var(--leaf)' });
-    else {
-      brush(top, MAIN, ink);
-      brush(top, SECOND, { min: 0.6, max: 12, peaks: [[0.4, 0.12]], color: 'var(--leaf)', delay: 600, duration: 2600 });
-    }
-  } else if (t === 'ink-black') {
-    brush(top, MAIN, { ...ink, delay: 600 });
-    brush(top, ECHO, { min: 0.6, max: 2.2, color: 'var(--silver)', delay: 1300, duration: 2600 });
-  } else {
-    brush(top, MAIN, ink);
-    if (t === 'all') brush(top, ECHO, { min: 0.6, max: 2.2, color: 'var(--gold)', delay: 700, duration: 2600 });
-  }
-}
 
 async function grid(technique) {
   const list = await api(`/api/artworks?technique=${encodeURIComponent(technique)}`);
@@ -147,7 +114,6 @@ function page(name) {
 function route() {
   const [, section = '', id] = location.hash.split('/');
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === (section || 'work')));
-  document.body.classList.remove('night');
   window.scrollTo(0, 0);
   view.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' });
   const done = section === 'work' && id ? artwork(decodeURIComponent(id)) : PAGES[section] ? page(section) : work();

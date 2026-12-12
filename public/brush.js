@@ -45,28 +45,3 @@ function brush(svg, d, { min = 0.8, max = 14, peaks = [[0.5, 0.18]], color = 'va
   addEventListener('scroll', update, { passive: true });
   update();
 }
-
-// One watercolour wash laid in after the line, the way she paints: flat transparent pigment with a hard,
-// irregular wet edge where the colour pools darker, no blur. It spreads from its centre while wet.
-function wash(svg, { cx, cy, rx, ry, rot = 0, light, color, rim, delay = 0, duration = 1800 }) {
-  const id = `wash-${++uid}`;
-  svg.insertAdjacentHTML('beforeend', `
-    <filter id="${id}" x="-25%" y="-50%" width="150%" height="200%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.012" numOctaves="3" seed="7"/>
-      <feDisplacementMap in="SourceGraphic" scale="70" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-    <linearGradient id="${id}-g" x1="0" y1="0" x2=".6" y2="1">
-      <stop offset="0" stop-color="${light}"/><stop offset=".55" stop-color="${color}"/><stop offset="1" stop-color="${rim}" stop-opacity=".45"/>
-    </linearGradient>
-    <g filter="url(#${id})" style="mix-blend-mode:multiply">
-      <g id="${id}-s" transform="translate(${cx} ${cy}) rotate(${rot}) scale(0)">
-        <ellipse rx="${rx}" ry="${ry}" fill="url(#${id}-g)" stroke="${rim}" stroke-opacity=".7" stroke-width="2"/>
-      </g>
-    </g>`);
-  const g = svg.querySelector(`#${id}-s`);
-  const set = k => g.setAttribute('transform', `translate(${cx} ${cy}) rotate(${rot}) scale(${k})`);
-  if (reduced) return set(1);
-  const start = performance.now() + delay;
-  const tick = now => { const x = Math.min(1, Math.max(0, (now - start) / duration)); set(1 - (1 - x) ** 4); if (x < 1 && svg.isConnected) requestAnimationFrame(tick); };
-  requestAnimationFrame(tick);
-}
