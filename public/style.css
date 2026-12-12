@@ -116,6 +116,9 @@ dl.years dd { margin: 0; }
 .first-look .row { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
 fieldset[disabled] { opacity: .4; }
 
-dialog#enquiry { border: 0; padding: var(--space-3); width: min(480px, calc(100vw - 40px)); background: var(--paper); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.12); }
-dialog#enquiry::backdrop { background: rgba(255,255,255,.75); }
-dialog#enquiry .actions { display: flex; align-items: center; gap: var(--space-2); }
+.reveal { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .5s ease, opacity .5s ease; }
+.reveal > div { overflow: hidden; }
+.reveal.open { grid-template-rows: 1fr; opacity: 1; }
+.reveal:not(.open) { visibility: hidden; transition: grid-template-rows .5s ease, opacity .5s ease, visibility 0s .5s; }
+.reveal .actions { display: flex; align-items: center; gap: var(--space-2); }
+@media (prefers-reduced-motion: reduce) { .reveal, .reveal:not(.open) { transition: none; } }
