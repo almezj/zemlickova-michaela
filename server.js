@@ -8,7 +8,8 @@ const DATA = path.join(__dirname, 'data');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const artworks = () => JSON.parse(fs.readFileSync(path.join(DATA, 'artworks.json'), 'utf8'));
+const site = () => JSON.parse(fs.readFileSync(path.join(DATA, 'site.json'), 'utf8'));
+const artworks = () =>JSON.parse(fs.readFileSync(path.join(DATA, 'artworks.json'), 'utf8'));
 
 function send(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json' });
@@ -34,6 +35,39 @@ async function handle(req, res) {
   if (req.method === 'GET' && p.startsWith('/api/artworks/')) {
     const a = artworks().find(a => a.id === decodeURIComponent(p.slice(14)));
     return a ? send(res, 200, a) : send(res, 404, { error: 'not found' });
+  }
+  if (req.method === 'GET' && p === '/api/site') return send(res, 200, site());
+  if (req.method === 'POST' && p === '/api/checkout') {
+    let b;
+    try { b = JSON.parse(await readBody(req)); } catch { return send(res, 400, { error: 'invalid body' }); }
+    const a = artworks().find(a => a.id === b.artworkId);
+    const s = site(), print = s.prints.find(p => p.id === b.printId);
+    if (!a || !print) return send(res, 400, { error: 'unknown artwork or print size' });
+    // Prices come from data/site.json, never from the browser.
+    if (!process.env.STRIPE_SECRET_KEY) return send(res, 503, { error: 'Online payment is not switched on yet. Please use the enquiry form.' });
+    const origin = process.env.SITE_URL || `http://${req.headers.host}`;
+    const form = new URLSearchParams({
+      mode: 'payment',
+      success_url: `${origin}/#/thanks`,
+      cancel_url: `${origin}/#/work/${encodeURIComponent(a.id)}`,
+      'line_items[0][quantity]': '1',
+      'line_items[0][price_data][currency]': s.currency,
+      'line_items[0][price_data][unit_amount]': String(print.price),
+      'line_items[0][price_data][product_data][name]': `${a.title}: fine art print, ${print.label}`,
+      'shipping_address_collection[allowed_countries][0]': 'CZ',
+      'shipping_address_collection[allowed_countries][1]': 'SK',
+      'shipping_address_collection[allowed_countries][2]': 'DE',
+      'shipping_address_collection[allowed_countries][3]': 'AT',
+      'shipping_address_collection[allowed_countries][4]': 'CH',
+      'metadata[artwork]': a.id,
+      'metadata[print]': print.id,
+    });
+    const r = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+      method: 'POST', body: form,
+      headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}` },
+    });
+    const j = await r.json();
+    return r.ok ? send(res, 200, { url: j.url }) : send(res, 502, { error: 'Payment could not be started. Please try again.' });
   }
   if (req.method === 'POST' && p === '/api/enquiries') {
     let e;

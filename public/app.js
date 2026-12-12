@@ -13,7 +13,8 @@ async function work() {
     ${svg('sweep', '0 0 1600 360')}
     <div class="filters" role="group" aria-label="Technique">${FILTERS.map(([k, l]) =>
       `<button data-t="${k}" aria-pressed="${k === 'all'}">${l}</button>`).join('')}</div>
-    <div class="grid"></div>`;
+    <div class="grid"></div>
+    ${instagram('follow her line')}`;
   stage('all');
   await grid('all');
   view.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
@@ -67,6 +68,12 @@ async function grid(technique) {
     ${list.map(a => `<a class="tile" href="#/work/${encodeURIComponent(a.id)}"><div class="frame"><img src="${esc(a.image)}" alt="${esc(a.title)}" loading="lazy" onload="this.classList.add('in')"></div>${caption(a)}</a>`).join('')}`;
 }
 
+const SITE = api('/api/site');
+let site;
+const money = c => new Intl.NumberFormat('en', { style: 'currency', currency: site.currency.toUpperCase(), maximumFractionDigits: 0 }).format(c / 100);
+const igUrl = () => site.instagram ? `https://www.instagram.com/${encodeURIComponent(site.instagram)}/` : 'https://www.instagram.com/';
+const instagram = lead => `<a class="ig" href="${igUrl()}" target="_blank" rel="noopener"><span class="label">${lead} on instagram</span><span class="handle">@${esc(site.instagram || 'instagram-handle')}</span></a>`;
+
 async function artwork(id) {
   const a = await api(`/api/artworks/${encodeURIComponent(id)}`);
   view.innerHTML = `
@@ -75,7 +82,20 @@ async function artwork(id) {
       <div>
         ${caption(a)}
         ${svg('flourish', '0 0 600 140')}
-        <p><a class="link" href="#enquire" id="open">enquire about this work</a></p>
+        <section class="buy">
+          <p class="label">fine art print</p>
+          <form id="print">
+            <fieldset>${site.prints.map((p, i) => `<label class="size"><input type="radio" name="printId" value="${esc(p.id)}" ${i ? '' : 'checked'}>
+              <span>${esc(p.label)}</span><span>${money(p.price)}</span></label>`).join('')}</fieldset>
+            <button class="outline">buy print</button>
+            <p class="note" role="status"></p>
+          </form>
+        </section>
+        <section class="buy">
+          <p class="label">the original</p>
+          <p class="note">One original, ${esc(a.medium)}, ${esc(a.size)}.</p>
+          <p><a class="link" href="#enquire" id="open">enquire about the original</a></p>
+        </section>
         <form id="enquire" hidden>
           <label>name <input name="name" required autocomplete="name"></label>
           <label>email <input name="email" type="email" required autocomplete="email"></label>
@@ -86,7 +106,17 @@ async function artwork(id) {
       </div>
     </div>`;
   brush(view.querySelector('.flourish'), 'M-10 110C120 130 200 30 320 50S500 120 610 20', { max: 9, peaks: [[0.35, 0.12]], duration: 1800 });
-  const form = view.querySelector('form');
+  const buy = view.querySelector('#print');
+  buy.onsubmit = async e => {
+    e.preventDefault();
+    const status = buy.querySelector('[role=status]');
+    status.textContent = '';
+    const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ artworkId: a.id, printId: buy.printId.value }) });
+    const j = await r.json();
+    if (r.ok) location.href = j.url; else status.textContent = j.error;
+  };
+  view.querySelector('.work > div').insertAdjacentHTML('beforeend', instagram('see her process'));
+  const form = view.querySelector('#enquire');
   view.querySelector('#open').onclick = e => { e.preventDefault(); form.hidden = false; form.name.focus(); };
   form.onsubmit = async e => {
     e.preventDefault();
@@ -99,6 +129,7 @@ async function artwork(id) {
 
 const PAGES = {
   about: `<h1>about</h1><p>Michaela Zemlickova draws the female figure, musicians, dancers, couples and vintage cars with one confident, calligraphic line of ink: thick where the brush presses, hairline where it lifts.</p><p>Most works are black ink on white paper; a second family is white ink on black paper, with accents of gold leaf, pearlescent ink and loose watercolour.</p>`,
+  thanks: `<h1>thank you</h1><p>Your print is on its way to being made. You will receive a confirmation by email.</p>`,
   exhibitions: `<h1>exhibitions</h1><p class="note">Exhibition dates will be listed here.</p>`,
   contact: `<h1>contact</h1><p>For a work, a commission or an exhibition, write a few lines from any artwork page, or use the form below.</p>
     <form id="contact"><label>name <input name="name" required></label><label>email <input name="email" type="email" required></label>
@@ -126,4 +157,8 @@ function route() {
   Promise.resolve(done).catch(() => { view.innerHTML = '<p class="page note">This page could not be found.</p>'; });
 }
 addEventListener('hashchange', route);
-route();
+SITE.then(s => {
+  site = s;
+  document.querySelector('[data-ig]').href = igUrl();
+  route();
+});

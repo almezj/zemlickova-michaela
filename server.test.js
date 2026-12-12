@@ -17,6 +17,9 @@ test('api', async () => {
     assert.strictEqual((await fetch(`${base}/api/artworks/nope`)).status, 404);
     assert.notStrictEqual((await fetch(`${base}/..%2Fserver.js`)).status, 200);
     assert.notStrictEqual((await fetch(`${base}/%2E%2E/server.js`)).status, 200);
+    const checkout = b => fetch(`${base}/api/checkout`, { method: 'POST', body: JSON.stringify(b) });
+    assert.strictEqual((await checkout({ artworkId: all[0].id, printId: 'nope' })).status, 400);
+    if (!process.env.STRIPE_SECRET_KEY) assert.strictEqual((await checkout({ artworkId: all[0].id, printId: 'a3' })).status, 503);
     const post = b => fetch(`${base}/api/enquiries`, { method: 'POST', body: JSON.stringify(b) });
     assert.strictEqual((await post({ name: 'A', email: 'bad', message: 'hi' })).status, 400);
     assert.strictEqual((await post({ name: 'A', email: 'a@b.cz', message: 'hi', artworkId: all[0].id })).status, 201);

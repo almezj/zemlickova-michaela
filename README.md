@@ -12,3 +12,8 @@ npm test
 - API: `GET /api/artworks[?technique=]`, `GET /api/artworks/:id`, `POST /api/enquiries`.
 
 The look follows the Michaela Zemlickova design system (Manrope, white paper, signature and signature line). Artwork images are web captures for now; titles and sizes are placeholders until proper scans and details arrive.
+
+## Instagram and print sales
+
+- `data/site.json` holds the Instagram handle (without @), the currency and the print sizes with prices in cents.
+- "buy print" starts a Stripe Checkout payment when the server runs with `STRIPE_SECRET_KEY` set (and `SITE_URL` once it is hosted). Without a key, the button says online payment is not switched on yet.

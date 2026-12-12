@@ -67,3 +67,19 @@ body { overflow-x: clip; }
 :root { --silver: #9A9A9E; }
 /* Gold lines: a flat yellow gold, closer to real gold leaf than the amber UI token. */
 :root { --leaf: #D4AF37; }
+
+/* Instagram: a large, quiet invitation under the grid and beside each painting. */
+.ig { display: block; text-align: center; text-decoration: none; padding: var(--space-4) 0 var(--space-5); }
+.ig .handle { display: inline-block; margin-top: var(--space-1); font-size: 40px; line-height: 1.1; font-weight: 200; letter-spacing: -.01em; padding-bottom: 6px; background: linear-gradient(var(--gold), var(--gold)) 50% 100%/48px 1px no-repeat; transition: background-size .5s ease-out; }
+.ig:hover .handle, .ig:focus-visible .handle { background-size: 100% 1px; }
+.ig .label { display: block; }
+.work .ig { text-align: left; padding: var(--space-3) 0 0; }
+.work .ig .handle { font-size: 24px; background-position: 0 100%; }
+
+/* Painting page: print and original. */
+.buy { margin-top: var(--space-3); }
+.buy .label { margin: 0 0 var(--space-1); }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 4px; }
+.size { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; font-size: 13px; color: var(--ink); padding: 8px 0; border-bottom: 1px solid var(--hairline); cursor: pointer; }
+.size input { accent-color: var(--ink); margin: 0; }
+.buy form { margin-top: var(--space-2); }
