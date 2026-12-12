@@ -122,3 +122,4 @@ fieldset[disabled] { opacity: .4; }
 .reveal:not(.open) { visibility: hidden; transition: grid-template-rows .5s ease, opacity .5s ease, visibility 0s .5s; }
 .reveal .actions { display: flex; align-items: center; gap: var(--space-2); }
 @media (prefers-reduced-motion: reduce) { .reveal, .reveal:not(.open) { transition: none; } }
+.wip { font-size: 13px; color: var(--gold-text); border: 1px solid var(--gold); padding: 8px 14px; margin: 0 0 var(--space-3); display: inline-block; }

@@ -142,12 +142,14 @@ async function artwork(id) {
   };
 }
 
+// Marks pages whose content is not final yet; remove from a page once it is signed off.
+const wip = '<p class="wip">work in progress · this page is not final</p>';
 const PAGES = {
-  about: () => `<h1>about</h1>${site.about[lang === 'cz' ? 'cs' : 'en'].map(p => `<p>${esc(p)}</p>`).join('')}
+  about: () => `${wip}<h1>about</h1>${site.about[lang === 'cz' ? 'cs' : 'en'].map(p => `<p>${esc(p)}</p>`).join('')}
     <h2>where to see her work</h2><ul class="plain">${site.galleries.map(g => `<li>${g.url ? `<a class="link" href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g[lang === 'cz' ? 'name_cs' : 'name_en'])}</a>` : esc(g[lang === 'cz' ? 'name_cs' : 'name_en'])}</li>`).join('')}</ul>
     <h2>press</h2><ul class="plain">${site.press.map(m => `<li><a class="link" href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.title)}</a></li>`).join('')}</ul>`,
   thanks: `<h1>thank you</h1><p>Your print is on its way to being made. You will receive a confirmation by email.</p>`,
-  exhibitions: () => `<h1>exhibitions</h1><dl class="years">${site.exhibitions.map(e => `<dt>${esc(e.year)}</dt><dd>${e.link ? `<a class="link" href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e[lang === 'cz' ? 'title_cs' : 'title_en'])}</a>` : esc(e[lang === 'cz' ? 'title_cs' : 'title_en'])}</dd>`).join('')}</dl>`,
+  exhibitions: () => `${wip}<h1>exhibitions</h1><dl class="years">${site.exhibitions.map(e => `<dt>${esc(e.year)}</dt><dd>${e.link ? `<a class="link" href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e[lang === 'cz' ? 'title_cs' : 'title_en'])}</a>` : esc(e[lang === 'cz' ? 'title_cs' : 'title_en'])}</dd>`).join('')}</dl>`,
 };
 
 function page(name) {
